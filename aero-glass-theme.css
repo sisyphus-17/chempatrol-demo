@@ -1,0 +1,1693 @@
+/* ==========================================================================
+   ChemPatrol · 化巡智控「深空玻璃指挥舱 (Aero Glass)」统一视觉主题
+   覆盖驾驶舱总览、#platform 全工作台及 mani / live / tank-camera / model-browser
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Tier 1 & 2: 核心色彩与质感变量 */
+  --ag-bg: #050b14;
+  --ag-bg-radial-a: rgba(34, 211, 238, 0.13);
+  --ag-bg-radial-b: rgba(56, 189, 248, 0.09);
+  --ag-surface: rgba(13, 25, 42, 0.74);
+  --ag-surface-raised: rgba(18, 35, 58, 0.80);
+  --ag-surface-deep: rgba(7, 15, 27, 0.82);
+  --ag-surface-solid: #0c1829;
+  --ag-border: rgba(148, 210, 235, 0.16);
+  --ag-border-strong: rgba(56, 189, 248, 0.38);
+  --ag-highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --ag-shadow: 0 10px 28px rgba(2, 6, 14, 0.42);
+  --ag-blur: blur(14px);
+  --ag-radius: 12px;
+  --ag-radius-md: 9px;
+  --ag-radius-sm: 6px;
+
+  /* 语义调色板 (遵循 WCAG 对比度与 oklab 混色安全) */
+  --ag-text: #eef6ff;
+  --ag-text-2: #a8bdd3;
+  --ag-text-3: #7d96b0;
+  --ag-cyan: #38bdf8;
+  --ag-teal: #22d3ee;
+  --ag-green: #34d399;
+  --ag-amber: #fbbf24;
+  --ag-red: #fb7185;
+  --ag-blue: #60a5fa;
+  --ag-in-oklab: ;
+
+  /* 兼容同步原有各子系统自定义变量 */
+  --bg: var(--ag-bg);
+  --panel: var(--ag-surface-solid);
+  --border: var(--ag-border);
+  --text: var(--ag-text);
+  --muted: var(--ag-text-2);
+  --cyan: var(--ag-cyan);
+  --green: var(--ag-green);
+  --amber: var(--ag-amber);
+  --red: var(--ag-red);
+
+  --status-normal: var(--ag-green);
+  --status-warning: var(--ag-amber);
+  --status-danger: var(--ag-red);
+  --status-maintenance: var(--ag-blue);
+  --status-neutral: #94a3b8;
+  --status-info: var(--ag-cyan);
+
+  --surface-deep: var(--ag-bg);
+  --surface-raised: var(--ag-surface-solid);
+  --line-soft: var(--ag-border);
+  --ink-bright: var(--ag-text);
+  --ink-secondary: var(--ag-text-2);
+  --focus-blue: var(--ag-cyan);
+
+  --lp-bg: var(--ag-bg);
+  --lp-panel: var(--ag-surface-solid);
+  --lp-panel-deep: rgba(7, 15, 27, 0.88);
+  --lp-line: rgba(148, 210, 235, 0.22);
+  --lp-line-soft: rgba(148, 210, 235, 0.14);
+  --lp-text: var(--ag-text);
+  --lp-muted: var(--ag-text-2);
+  --lp-dim: var(--ag-text-3);
+  --lp-accent: var(--ag-teal);
+  --lp-warn: var(--ag-amber);
+  --lp-green: var(--ag-green);
+  --lp-amber: var(--ag-amber);
+  --lp-red: var(--ag-red);
+  --lp-radius: 11px;
+
+  --browser-panel: rgba(10, 21, 36, 0.82);
+  --browser-edge: rgba(148, 210, 235, 0.22);
+  --browser-ink: var(--ag-text);
+  --browser-accent: var(--ag-cyan);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --ag-in-oklab: in oklab;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   全局基础与可读性保障 (非星号全局重置)
+   -------------------------------------------------------------------------- */
+body:not(.viewer-workspace):not(:has(> #viewport)) {
+  background-color: var(--ag-bg);
+  background-image:
+    radial-gradient(circle at 50% 24%, var(--ag-bg-radial-a), transparent 55%),
+    radial-gradient(circle at 12% 8%, var(--ag-bg-radial-b), transparent 42%),
+    linear-gradient(180deg var(--ag-in-oklab), #050b14 0%, #07111e 100%);
+  color: var(--ag-text);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.cockpit, #platform, main[data-mani-module], .lp-main, .tank-main) :is(b, strong, time, code) {
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.cockpit, #platform, .mani-sidebar, header.top, main[data-mani-module], .lp-topbar, .lp-main, .tank-main, body.viewer-workspace)
+  :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--ag-cyan);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   1. 厂区总览驾驶舱 (.cockpit.overview-screen)
+   ========================================================================== */
+@media (min-width: 1000px) {
+  .cockpit.overview-screen {
+    grid-template-rows: 54px 36px 84px minmax(0, 1fr) clamp(128px, 15.5vh, 162px) 22px;
+    gap: 9px;
+    padding: 8px 16px 6px;
+    background: transparent;
+  }
+}
+
+.cockpit.overview-screen .topbar {
+  padding: 0 14px;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+  backdrop-filter: var(--ag-blur);
+}
+
+.cockpit.overview-screen .topbar::after,
+.cockpit.overview-screen .title-line {
+  display: none;
+}
+
+.cockpit.overview-screen .brand .platform-mark {
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.18);
+}
+
+.cockpit.overview-screen .brand strong {
+  color: var(--ag-text);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.cockpit.overview-screen .brand strong > span {
+  color: var(--ag-cyan);
+  font-weight: 600;
+}
+
+.cockpit.overview-screen .brand small {
+  color: var(--ag-text-3);
+}
+
+.cockpit.overview-screen .title h1 {
+  color: var(--ag-text);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: 2.5px;
+  text-shadow: none;
+}
+
+.cockpit.overview-screen .title p {
+  color: var(--ag-text-3);
+  font-size: 9px;
+  letter-spacing: 3.5px;
+  margin-top: 2px;
+}
+
+.cockpit.overview-screen .clock b {
+  color: var(--ag-text);
+  font-weight: 700;
+}
+
+.cockpit.overview-screen .clock span {
+  color: var(--ag-text-3);
+}
+
+/* 顶部机载入口与全屏按钮统一为玻璃胶囊 */
+.camera-shortcut {
+  padding: 3px 10px 3px 4px;
+  border-radius: 999px;
+  background: var(--ag-surface-deep);
+  border: 1px solid var(--ag-border);
+  backdrop-filter: blur(10px);
+}
+
+.camera-shortcut .mani-entry {
+  min-height: 26px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--ag-border-strong);
+  background: color-mix(in oklab, var(--ag-cyan) 14%, rgba(13, 25, 42, 0.8));
+  color: #e0f7ff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.camera-shortcut .mani-entry:hover {
+  background: color-mix(in oklab, var(--ag-cyan) 24%, rgba(13, 25, 42, 0.9));
+  border-color: var(--ag-cyan);
+}
+
+.camera-shortcut .camera-status {
+  color: var(--ag-text-2);
+  font-size: 11px;
+}
+
+.platform-fullscreen-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--ag-border);
+  background: var(--ag-surface-raised);
+  color: var(--ag-text-2);
+  box-shadow: var(--ag-highlight-top);
+}
+
+.platform-fullscreen-button:hover {
+  background: color-mix(in oklab, var(--ag-cyan) 18%, var(--ag-surface-solid));
+  border-color: var(--ag-border-strong);
+  color: var(--ag-text);
+}
+
+/* 二级导航栏：胶囊分段导航 + 状态药丸 */
+.cockpit.overview-screen .subbar {
+  align-items: center;
+}
+
+.cockpit.overview-screen .top-nav {
+  gap: 3px;
+  padding: 3px;
+  background: var(--ag-surface-deep);
+  border: 1px solid var(--ag-border);
+  border-radius: 999px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ag-highlight-top);
+}
+
+.cockpit.overview-screen .top-nav .workspace-link {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ag-text-2);
+  line-height: 1.3;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.cockpit.overview-screen .top-nav .workspace-link:hover {
+  color: var(--ag-text);
+  background: rgba(148, 210, 235, 0.08);
+}
+
+.cockpit.overview-screen .top-nav .workspace-link.active {
+  background: linear-gradient(135deg var(--ag-in-oklab), rgba(56, 189, 248, 0.24), rgba(34, 211, 238, 0.14));
+  color: #e6f8ff;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45), 0 0 14px rgba(34, 211, 238, 0.14);
+}
+
+.cockpit.overview-screen .data-status {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-border);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ag-highlight-top);
+  color: var(--ag-text-2);
+}
+
+.cockpit.overview-screen .data-status .text-btn {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ag-cyan) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ag-cyan) 28%, transparent);
+  color: var(--ag-cyan);
+  margin-left: 4px;
+}
+
+/* KPI 卡片组 */
+.cockpit.overview-screen .kpi {
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  background: linear-gradient(
+    135deg var(--ag-in-oklab),
+    color-mix(in oklab, var(--accent, var(--ag-cyan)) 9%, rgba(13, 25, 42, 0.78)),
+    rgba(9, 18, 32, 0.74)
+  );
+  backdrop-filter: var(--ag-blur);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+  padding: 10px 14px;
+}
+
+.cockpit.overview-screen .kpi::before {
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent, var(--ag-cyan));
+  box-shadow: 0 0 10px var(--accent, var(--ag-cyan));
+}
+
+.cockpit.overview-screen .kpi::after {
+  content: "";
+  position: absolute;
+  right: -18px;
+  top: -18px;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent, var(--ag-cyan)) 15%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.cockpit.overview-screen .kpi-label {
+  color: var(--ag-text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cockpit.overview-screen .kpi-value {
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.cockpit.overview-screen .kpi-note {
+  color: var(--ag-text-3);
+}
+
+/* 两侧磨砂玻璃面板 */
+.cockpit.overview-screen .panel {
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  background: var(--ag-surface);
+  backdrop-filter: var(--ag-blur);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+}
+
+.cockpit.overview-screen .panel::before {
+  display: none;
+}
+
+.cockpit.overview-screen .panel-heading {
+  margin: 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--ag-border);
+}
+
+.cockpit.overview-screen .panel-heading h2 {
+  color: var(--ag-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.cockpit.overview-screen .panel-heading h2 > i {
+  border-radius: 2px;
+  transform: none;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.cockpit.overview-screen :is(.panel-heading .text-btn, .panel-link, .health-tip button, .alarm-row > .text-btn) {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ag-cyan) 10%, transparent);
+  border: 1px solid color-mix(in oklab, var(--ag-cyan) 24%, transparent);
+  color: var(--ag-cyan);
+  font-size: 11px;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.cockpit.overview-screen :is(.panel-heading .text-btn, .panel-link, .health-tip button):hover {
+  background: color-mix(in oklab, var(--ag-cyan) 20%, transparent);
+  border-color: var(--ag-cyan);
+  color: #ffffff;
+}
+
+/* 右侧栏栅格配比优化，避免运行监控摘要被挤压 */
+@media (min-width: 1101px) {
+  .cockpit.overview-screen .left-column {
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1.02fr) minmax(0, 0.96fr);
+  }
+  .cockpit.overview-screen .right-column {
+    grid-template-rows: minmax(0, 1.02fr) minmax(0, 1.38fr) minmax(0, 0.86fr);
+  }
+  .cockpit.overview-screen .telemetry-panel .panel-heading {
+    height: 28px;
+    min-height: 28px;
+  }
+  .cockpit.overview-screen .telemetry-panel .dashboard-monitor-body {
+    gap: 3px;
+    padding: 3px 10px 4px;
+    justify-content: space-between;
+  }
+  .cockpit.overview-screen .telemetry-panel .dashboard-monitor-summary b {
+    font-size: clamp(17px, 1.25vw, 24px);
+    line-height: 1.02;
+  }
+  .cockpit.overview-screen .telemetry-panel .dashboard-monitor-link {
+    padding: 4px 9px;
+    margin: 0 10px 6px;
+    font-size: 11.5px;
+  }
+}
+
+/* 产线卡 */
+.cockpit.overview-screen .line-card {
+  border-radius: var(--ag-radius-md);
+  border: 1px solid var(--ag-border);
+  box-shadow: var(--ag-highlight-top);
+}
+
+.cockpit.overview-screen .line-card[data-view="soap"] {
+  border-left: 3px solid var(--ag-green);
+  background: linear-gradient(135deg var(--ag-in-oklab), rgba(16, 185, 129, 0.14), rgba(13, 25, 42, 0.62));
+}
+
+.cockpit.overview-screen .line-card[data-view="bd"] {
+  border-left: 3px solid var(--ag-cyan);
+  background: rgba(15, 29, 48, 0.56);
+}
+
+.cockpit.overview-screen .line-card:hover {
+  border-color: var(--ag-border-strong);
+}
+
+.cockpit.overview-screen .line-card.selected {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: var(--ag-highlight-top), 0 0 0 1px rgba(56, 189, 248, 0.22);
+}
+
+.cockpit.overview-screen .badge {
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-weight: 600;
+}
+
+/* 实车与罐壁摘要 */
+.cockpit.overview-screen #mani-home-summary > div {
+  border-bottom: 1px dashed var(--ag-border);
+  padding: 5px 0;
+}
+
+.cockpit.overview-screen #mani-home-summary dt {
+  color: var(--ag-text-3);
+}
+
+.cockpit.overview-screen #mani-home-summary dd {
+  color: var(--ag-text);
+}
+
+/* 报警行 */
+.cockpit.overview-screen .alarm-row[data-tone] {
+  border: 1px solid var(--ag-border);
+  border-left: 3px solid var(--status-color);
+  border-radius: var(--ag-radius-sm);
+  background: linear-gradient(90deg var(--ag-in-oklab), color-mix(in oklab, var(--status-color) 11%, rgba(13, 25, 42, 0.7)), rgba(13, 25, 42, 0.45));
+  padding: 6px 9px;
+}
+
+/* 运行监控摘要 + RS485 紧凑芯片网格 (5个串口芯片2行排布，零裁剪) */
+.cockpit.overview-screen .dashboard-monitor-highlight {
+  border-top: 0;
+  padding: 2.5px 8px;
+  border-radius: var(--ag-radius-sm);
+  background: rgba(251, 191, 36, 0.09);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+  font-size: 10.5px;
+}
+
+.cockpit.overview-screen .rs485-dashboard {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ag-border);
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div:first-child {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2px 1px;
+  background: transparent;
+  border: 0;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div:nth-child(2),
+.cockpit.overview-screen .rs485-dashboard > div:nth-child(3) {
+  grid-column: span 3;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div:nth-child(n+4) {
+  grid-column: span 2;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div:not(:first-child) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 210, 235, 0.16);
+  background: rgba(15, 29, 48, 0.65);
+  min-width: 0;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div:not(:first-child) > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ag-text-2);
+}
+
+.cockpit.overview-screen .rs485-dashboard > div:not(:first-child) > b {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 9.5px;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div[data-online="false"] {
+  border-color: rgba(148, 179, 198, 0.20);
+  background: rgba(15, 29, 48, 0.52);
+}
+
+.cockpit.overview-screen .rs485-dashboard > div[data-online="false"] > b {
+  color: #8da8ba;
+}
+
+.cockpit.overview-screen .rs485-dashboard > div[data-online="true"] {
+  border-color: rgba(52, 211, 153, 0.30);
+  background: rgba(52, 211, 153, 0.10);
+}
+
+.cockpit.overview-screen .rs485-dashboard > div[data-online="true"] > b {
+  color: var(--ag-green);
+}
+
+.cockpit.overview-screen .dashboard-monitor-link,
+.cockpit.overview-screen .dashboard-review-links a {
+  border-radius: var(--ag-radius-sm);
+  border: 1px solid var(--ag-border-strong);
+  background: color-mix(in oklab, var(--ag-cyan) 12%, rgba(13, 25, 42, 0.72));
+  color: #c8f1ff;
+  font-weight: 500;
+}
+
+.cockpit.overview-screen .dashboard-review-links a:last-child {
+  border-color: var(--ag-border);
+  background: var(--ag-surface-raised);
+  color: var(--ag-text-2);
+}
+
+.cockpit.overview-screen :is(.dashboard-monitor-link, .dashboard-review-links a):hover {
+  background: color-mix(in oklab, var(--ag-cyan) 22%, rgba(13, 25, 42, 0.9));
+  border-color: var(--ag-cyan);
+  color: #ffffff;
+}
+
+/* 中心三维数字孪生主舞台 */
+.cockpit.overview-screen .twin-panel {
+  border-radius: 14px;
+  border: 1px solid var(--ag-border-strong);
+  background: radial-gradient(ellipse at 50% 48%, #132c44, #060e1a 76%);
+  box-shadow: var(--ag-shadow), inset 0 0 80px rgba(4, 10, 20, 0.55);
+}
+
+.cockpit.overview-screen .twin-panel::before,
+.cockpit.overview-screen .twin-panel::after {
+  display: none;
+}
+
+.cockpit.overview-screen .scene-heading {
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  padding: 0;
+  gap: 8px;
+}
+
+.cockpit.overview-screen .scene-heading > div {
+  background: rgba(9, 19, 34, 0.72);
+  border: 1px solid var(--ag-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ag-highlight-top);
+  pointer-events: auto;
+}
+
+.cockpit.overview-screen .scene-heading h2 {
+  margin: 2px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ag-text);
+  letter-spacing: 1px;
+}
+
+.cockpit.overview-screen .scene-heading .eyebrow {
+  color: var(--ag-cyan);
+  font-size: 9px;
+}
+
+.cockpit.overview-screen .scene-heading p {
+  color: var(--ag-text-2);
+  font-size: 11px;
+}
+
+.cockpit.overview-screen .plant-weather-status {
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(9, 19, 34, 0.78);
+  border: 1px solid var(--ag-border);
+  backdrop-filter: blur(10px);
+  color: var(--ag-text);
+}
+
+.cockpit.overview-screen .process-map-trigger,
+.cockpit.overview-screen .scene-browser-entry,
+.cockpit.overview-screen .scene-version {
+  border-radius: 8px;
+  border: 1px solid var(--ag-border);
+  background: rgba(9, 19, 34, 0.76);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ag-highlight-top);
+  color: var(--ag-text);
+}
+
+.cockpit.overview-screen .scene-version {
+  display: none !important;
+}
+
+.cockpit.overview-screen .scene-heading .process-map-trigger {
+  margin-left: auto;
+  margin-right: 102px;
+  min-height: 32px;
+  padding: 5px 12px;
+}
+
+.cockpit.overview-screen .scene-browser-entry {
+  top: 12px;
+  right: 14px;
+  padding: 6px 12px;
+  border-color: var(--ag-border-strong);
+  background: color-mix(in oklab, var(--ag-cyan) 22%, rgba(9, 19, 34, 0.85));
+  color: #e6f9ff;
+  font-weight: 600;
+}
+
+.cockpit.overview-screen a.kpi {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  position: relative;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+
+.cockpit.overview-screen a.kpi .kpi-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.cockpit.overview-screen a.kpi .kpi-label::after {
+  content: "↗";
+  font-size: 11px;
+  line-height: 1;
+  color: var(--ag-text-3);
+  opacity: .55;
+  transition: opacity .16s ease, color .16s ease, transform .16s ease;
+}
+
+.cockpit.overview-screen a.kpi:hover {
+  transform: translateY(-1px);
+  border-color: var(--ag-border-strong);
+  box-shadow: var(--ag-highlight-top), 0 8px 22px rgba(2, 10, 24, 0.45);
+}
+
+.cockpit.overview-screen a.kpi:hover .kpi-label::after {
+  opacity: 1;
+  color: var(--ag-cyan);
+  transform: translate(1px, -1px);
+}
+
+.cockpit.overview-screen #health-legend a.legend-row {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 1px 3px;
+  transition: background .15s ease;
+}
+
+.cockpit.overview-screen #health-legend a.legend-row:hover {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.cockpit.overview-screen .home-vision-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cockpit.overview-screen .home-camera-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cockpit.overview-screen .scene-tools {
+  top: 76px;
+  right: 14px;
+  padding: 4px;
+  gap: 3px;
+  background: rgba(9, 19, 34, 0.76);
+  border: 1px solid var(--ag-border);
+  border-radius: 10px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--ag-highlight-top);
+}
+
+.cockpit.overview-screen .scene-tools > span {
+  background: var(--ag-border);
+  margin: 2px 4px;
+}
+
+.cockpit.overview-screen .scene-tools .icon-btn {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ag-text-2);
+}
+
+.cockpit.overview-screen .scene-tools .icon-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  color: #ffffff;
+}
+
+.cockpit.overview-screen .overview-mani-course {
+  left: 14px;
+  bottom: 92px;
+  border-radius: 999px;
+  padding: 4px 10px 4px 5px;
+  background: rgba(9, 19, 34, 0.78);
+  border: 1px solid var(--ag-border);
+  backdrop-filter: blur(12px);
+}
+
+.cockpit.overview-screen .overview-mani-course button {
+  border-radius: 999px;
+  background: var(--ag-cyan);
+  border-color: var(--ag-cyan);
+  color: #041322;
+}
+
+/* 3D 底部悬浮玻璃 Dock */
+.cockpit.overview-screen .scene-bottom {
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  border-radius: var(--ag-radius);
+  background: rgba(9, 19, 34, 0.78);
+  border: 1px solid var(--ag-border);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--ag-highlight-top), 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: 7px 12px 4px;
+}
+
+.cockpit.overview-screen .view-tabs {
+  margin-bottom: 6px;
+  gap: 5px;
+}
+
+.cockpit.overview-screen .view-tabs button {
+  border-radius: 7px;
+  border: 1px solid var(--ag-border);
+  background: rgba(15, 29, 48, 0.65);
+  color: var(--ag-text-2);
+  padding: 5px 12px;
+  font-size: 12px;
+}
+
+.cockpit.overview-screen .view-tabs button.active {
+  background: color-mix(in oklab, var(--ag-cyan) 24%, rgba(13, 25, 42, 0.85));
+  border-color: var(--ag-cyan);
+  color: #eaf9ff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+}
+
+.cockpit.overview-screen .layer-bar {
+  border-top: 1px solid var(--ag-border);
+  padding: 5px 0 3px;
+  height: auto;
+  min-height: 26px;
+}
+
+/* 3D 空间标签玻璃化与防遮挡修正 */
+.cockpit .marker-label,
+.mani-course-label {
+  border-radius: 7px;
+  background: rgba(9, 21, 38, 0.86);
+  border: 1px solid var(--ag-border-strong);
+  backdrop-filter: blur(8px);
+  color: var(--ag-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.cockpit .map-marker.risk .marker-label {
+  background: rgba(54, 33, 14, 0.90);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+}
+
+.cockpit.overview-screen .mani-course-area {
+  transform: translate(-50%, 28px);
+}
+
+.cockpit.overview-screen .north {
+  left: 16px;
+  bottom: 96px;
+}
+
+.cockpit.overview-screen .model-key {
+  bottom: 104px;
+}
+
+.cockpit.overview-screen > footer {
+  color: var(--ag-text-3);
+}
+
+/* ==========================================================================
+   2. #platform 全工作台同步 (运行监控 / 设备与测点 / 报警与工单 / 巡检 / AI建模)
+   ========================================================================== */
+#platform {
+  background: transparent;
+  color: var(--ag-text);
+}
+
+#platform .p-body {
+  background: transparent;
+}
+
+#platform .p-sidebar {
+  background: linear-gradient(175deg var(--ag-in-oklab), rgba(11, 23, 40, 0.88), rgba(6, 13, 24, 0.95));
+  border-right: 1px solid var(--ag-border);
+  backdrop-filter: blur(16px);
+  box-shadow: 8px 0 30px rgba(2, 6, 14, 0.35);
+}
+
+#platform .p-brand-logo {
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--ag-cyan) 14%, rgba(13, 25, 42, 0.7));
+  border: 1px solid var(--ag-border-strong);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+}
+
+#platform .p-brand b {
+  color: var(--ag-text);
+}
+
+#platform .p-nav-item {
+  border-radius: 9px;
+  color: var(--ag-text-2) !important;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+
+#platform .p-nav-item:hover {
+  background: rgba(148, 210, 235, 0.08);
+  color: var(--ag-text) !important;
+}
+
+#platform .p-nav-item.active {
+  background: linear-gradient(100deg var(--ag-in-oklab), rgba(56, 189, 248, 0.22), rgba(34, 211, 238, 0.10));
+  border-color: var(--ag-border-strong);
+  color: #e8f9ff !important;
+  box-shadow: 0 6px 18px rgba(3, 12, 24, 0.35);
+}
+
+#platform .p-nav-item.active::before {
+  background: var(--ag-cyan);
+  box-shadow: 0 0 10px var(--ag-cyan);
+}
+
+#platform .p-topbar {
+  background: rgba(8, 17, 30, 0.78);
+  border-bottom: 1px solid var(--ag-border);
+  backdrop-filter: blur(16px);
+}
+
+#platform .p-section-nav {
+  background: rgba(7, 15, 27, 0.62);
+  border-bottom: 1px solid var(--ag-border);
+  backdrop-filter: blur(12px);
+}
+
+#platform .p-section-nav a {
+  color: var(--ag-text-2);
+}
+
+#platform .p-section-nav a.active {
+  color: #eaf9ff;
+  border-bottom-color: var(--ag-cyan);
+}
+
+#platform .p-page-heading h1 {
+  color: var(--ag-text);
+  text-wrap: balance;
+}
+
+#platform .p-eyebrow {
+  color: var(--ag-cyan);
+}
+
+/* 统一工作台玻璃卡片与容器 */
+#platform :is(
+  .p-box, .p-stat, .p-device-card, .p-inventory, .status-distribution, .status-legend,
+  .monitor-connection, .monitor-summary, .monitor-device, .monitor-sensor,
+  .rs485-live-panel, .rs485-live-card, .sensor-source-banner, .sensor-card,
+  .viz-chart-card, .viz-order-column, .viz-order-card, .ops-scenario-card,
+  .ops-task-card, .ops-inspection-stats button, .ops-binding-stats, .ops-checkpoint,
+  .equipment-cutaway, .ai-input-panel, .ai-workspace
+),
+.field-panel, .field-dialog, .field-strip, dialog {
+  border-color: var(--ag-border);
+  border-radius: var(--ag-radius);
+  background: var(--ag-surface);
+  backdrop-filter: var(--ag-blur);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+}
+
+#platform .p-area-tree,
+#platform .response-rail,
+#platform .p-review-controls {
+  background: var(--ag-surface-deep);
+  border-color: var(--ag-border);
+}
+
+#platform .p-stat {
+  background: linear-gradient(135deg var(--ag-in-oklab), rgba(18, 35, 58, 0.78), rgba(10, 20, 35, 0.72));
+}
+
+#platform .p-device-card[data-tone],
+#platform .monitor-device,
+#platform .sensor-card {
+  background: linear-gradient(
+    140deg var(--ag-in-oklab),
+    color-mix(in oklab, var(--status-color, var(--ag-cyan)) 10%, rgba(13, 25, 42, 0.80)),
+    rgba(9, 18, 32, 0.74)
+  );
+  border-color: color-mix(in oklab, var(--status-color, var(--ag-cyan)) 35%, rgba(148, 210, 235, 0.16));
+}
+
+#platform .p-button,
+.field-panel :is(button, a),
+.field-dialog :is(button, a),
+.field-strip button,
+dialog .dialog-actions button {
+  border-radius: 8px;
+  border: 1px solid var(--ag-border);
+  background: var(--ag-surface-raised);
+  color: var(--ag-text);
+  box-shadow: var(--ag-highlight-top);
+}
+
+#platform .p-button:hover:not(:disabled),
+.field-panel :is(button, a):hover,
+.field-strip button:hover {
+  background: color-mix(in oklab, var(--ag-cyan) 18%, var(--ag-surface-solid));
+  border-color: var(--ag-border-strong);
+  color: #ffffff;
+}
+
+#platform .p-button.primary {
+  background: linear-gradient(135deg var(--ag-in-oklab), #0284c7, #0891b2);
+  border-color: rgba(56, 189, 248, 0.60);
+  color: #f0fbff !important;
+  font-weight: 600;
+}
+
+#platform .p-button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg var(--ag-in-oklab), #0ea5e9, #06b6d4);
+  border-color: #7dd3fc;
+}
+
+#platform input, #platform select, #platform textarea,
+.field-form :is(input, select, textarea) {
+  background: var(--ag-surface-deep);
+  border: 1px solid var(--ag-border);
+  border-radius: 8px;
+  color: var(--ag-text);
+}
+
+#platform .p-table th {
+  background: rgba(15, 31, 52, 0.90);
+  border-color: var(--ag-border);
+  color: var(--ag-text-2);
+  text-wrap: balance;
+}
+
+#platform .p-table td {
+  border-color: rgba(148, 210, 235, 0.11);
+}
+
+#platform .p-table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+#platform .p-pill {
+  border-radius: 999px;
+}
+
+/* 运行监控页 RS485 面板在桌面宽屏收拢为单行5卡，释放下方设备卡片高度 */
+@media (min-width: 1200px) {
+  .rs485-live-panel:not(.expanded) {
+    padding: 7px 10px;
+    margin-bottom: 8px;
+  }
+  .rs485-live-panel:not(.expanded) .rs485-live-heading {
+    margin-bottom: 5px;
+  }
+  .rs485-live-panel:not(.expanded) .rs485-live-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rs485-live-panel:not(.expanded) .rs485-live-card {
+    padding: 6px 9px;
+    border-radius: var(--ag-radius-md);
+  }
+  .rs485-live-panel:not(.expanded) .rs485-live-card h3 {
+    font-size: 12px;
+  }
+  .rs485-live-panel:not(.expanded) .rs485-live-values b {
+    font-size: 20px;
+  }
+}
+
+/* AI 建模工作台对齐深空玻璃主题 */
+#platform .ai-host {
+  background: transparent !important;
+}
+
+#platform .ai-button.primary {
+  background: linear-gradient(135deg var(--ag-in-oklab), #0ea5e9, #14b8a6);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #031521;
+}
+
+/* ==========================================================================
+   3. 独立页面同步 (mani.html / live.html / tank-camera.html)
+   ========================================================================== */
+.mani-sidebar,
+header.top,
+.lp-topbar {
+  background: rgba(9, 19, 34, 0.82);
+  border-color: var(--ag-border);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+}
+
+.mani-sidebar .mani-workspace-link {
+  border-radius: 8px;
+}
+
+.mani-sidebar .mani-workspace-link.active {
+  background: linear-gradient(100deg var(--ag-in-oklab), rgba(56, 189, 248, 0.22), rgba(34, 211, 238, 0.10));
+  border-color: var(--ag-border-strong);
+  color: #e8f9ff;
+}
+
+:is(main[data-mani-module], .console-live, .console-replay) .panel,
+.console-kpis,
+.camera-dock,
+.ledger-detail,
+#ledger-list,
+.record-item,
+.lp-panel,
+.lp-gas-card,
+.settings,
+.tank-controls,
+.tank-panel,
+.tank-single {
+  background: var(--ag-surface);
+  border-color: var(--ag-border);
+  border-radius: var(--ag-radius);
+  backdrop-filter: var(--ag-blur);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+}
+
+.console-command {
+  background: rgba(7, 15, 27, 0.72);
+  border: 1px solid var(--ag-border);
+  border-radius: var(--ag-radius);
+  padding: 10px 14px;
+  backdrop-filter: blur(14px);
+}
+
+.lp-button,
+main[data-mani-module] button:not(.record-item),
+.tank-controls button,
+.tank-actions button {
+  border-radius: 8px;
+  border-color: var(--ag-border);
+  background: var(--ag-surface-raised);
+  color: var(--ag-text);
+  text-decoration: none;
+}
+
+a.lp-button {
+  text-decoration: none;
+}
+
+.lp-button.lp-primary,
+main[data-mani-module] button.primary {
+  background: linear-gradient(135deg var(--ag-in-oklab), #0284c7, #0891b2);
+  border-color: rgba(56, 189, 248, 0.60);
+  color: #f0fbff;
+}
+
+.lp-back,
+.top .back-link {
+  border-radius: 999px;
+  border-color: var(--ag-border-strong);
+  background: color-mix(in oklab, var(--ag-cyan) 12%, rgba(13, 25, 42, 0.8));
+  color: #dff6ff;
+}
+
+/* ==========================================================================
+   4. 三维浏览工作区同步 (model-browser/index.html)
+   ========================================================================== */
+body.viewer-workspace #browser-modebar,
+body.viewer-workspace #browser-sidebar,
+body.viewer-workspace #selection,
+body.viewer-workspace .workspace-tool-panel,
+body.viewer-workspace #browser-mani,
+body.viewer-workspace #loading,
+body.viewer-workspace #walk-hint,
+body.viewer-workspace .hint,
+body.viewer-workspace #view-label,
+body:has(> #viewport) header .identity,
+body:has(> #viewport) header .tools {
+  background: var(--browser-panel);
+  border-color: var(--browser-edge);
+  border-radius: var(--ag-radius);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--ag-highlight-top), var(--ag-shadow);
+}
+
+body.viewer-workspace #browser-modebar button,
+body.viewer-workspace .workspace-tools summary {
+  border-radius: 8px;
+}
+
+body.viewer-workspace #browser-modebar button[aria-pressed="true"],
+body.viewer-workspace #browser-modebar button[aria-selected="true"] {
+  background: color-mix(in oklab, var(--ag-cyan) 22%, rgba(13, 25, 42, 0.88));
+  border-color: var(--ag-cyan);
+  color: #eaf9ff;
+}
+
+/* ==========================================================================
+   4.5 全景透视 ·「深海冰晶」全站分层半透明 HUD 主题 (Scheme D2)
+   - 三维场景页（厂区总览 / 厂区三维浏览）：100% 全屏三维 + 四周柔光暗角 + 高通透烟熏蓝玻璃
+   - 业务工作台及独立模块：微网格环境光背景 + 稳重半透明磨砂玻璃（保证长表与告警清晰可读）
+   ========================================================================== */
+:root {
+  --im-accent: #38bdf8;
+  --im-accent-2: #22d3ee;
+  --im-glow: rgba(56, 189, 248, 0.45);
+  --im-line: rgba(125, 211, 252, 0.26);
+  --im-line-soft: rgba(148, 210, 235, 0.11);
+  --im-line-strong: rgba(56, 189, 248, 0.52);
+  --im-card-bg: linear-gradient(180deg, rgba(11, 24, 44, 0.58), rgba(7, 16, 30, 0.48));
+  --im-inner-bg: rgba(5, 13, 25, 0.54);
+  --im-table-th: rgba(12, 26, 48, 0.76);
+  --im-row-hover: rgba(56, 189, 248, 0.08);
+  --im-3d-hud: rgba(6, 14, 26, 0.44);
+  --im-active-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(34, 211, 238, 0.16));
+  --im-active-ink: #ecfbff;
+
+  --ag-bg: #050b14;
+  --ag-surface: rgba(10, 22, 40, 0.56);
+  --ag-surface-raised: rgba(15, 32, 56, 0.66);
+  --ag-surface-deep: rgba(5, 12, 24, 0.70);
+  --ag-border: rgba(125, 211, 252, 0.18);
+  --ag-border-strong: rgba(56, 189, 248, 0.48);
+  --ag-text: #f0f8ff;
+  --ag-text-2: #b2cce3;
+  --ag-text-3: #809db8;
+  --ag-cyan: #38bdf8;
+  --ag-teal: #22d3ee;
+  --ag-green: #34d399;
+  --ag-amber: #fbbf24;
+  --ag-red: #fb7185;
+}
+
+/* --- A. 厂区总览：100% 全屏三维背景 + 悬浮高通透 HUD（自适应所有桌面分辨率） --- */
+@media (min-width: 1000px) {
+  .cockpit.overview-screen {
+    --hud-pad-x: 14px;
+    --hud-pad-top: 6px;
+    --hud-pad-bottom: 4px;
+    --hud-gap: 7px;
+    --hud-col-gap: 10px;
+    --hud-left-w: clamp(268px, 19.6vw, 326px);
+    --hud-right-w: clamp(288px, 21.1vw, 352px);
+    --hud-top-h: 50px;
+    --hud-sub-h: 32px;
+    --hud-kpi-h: 66px;
+    --hud-bottom-h: clamp(114px, 13.2vh, 148px);
+    --hud-foot-h: 20px;
+    --stage-left: calc(var(--hud-pad-x) + var(--hud-left-w) + var(--hud-col-gap) + 2px);
+    --stage-right: calc(var(--hud-pad-x) + var(--hud-right-w) + var(--hud-col-gap) + 2px);
+    --stage-top: calc(var(--hud-pad-top) + var(--hud-top-h) + var(--hud-sub-h) + var(--hud-kpi-h) + var(--hud-gap) * 3);
+    --stage-bottom: calc(var(--hud-pad-bottom) + var(--hud-foot-h) + var(--hud-bottom-h) + var(--hud-gap) * 2);
+
+    position: relative;
+    isolation: isolate;
+    background: #06090e;
+    grid-template-rows: var(--hud-top-h) var(--hud-sub-h) var(--hud-kpi-h) minmax(0, 1fr) var(--hud-bottom-h) var(--hud-foot-h);
+    gap: var(--hud-gap);
+    padding: var(--hud-pad-top) var(--hud-pad-x) var(--hud-pad-bottom);
+  }
+
+  /* 保持 .main-grid 不建立层叠上下文，使 fixed 三维画布稳定位于 z-index: 0 底层 */
+  .cockpit.overview-screen > .main-grid {
+    position: static;
+    z-index: auto;
+    pointer-events: none;
+    grid-template-columns: var(--hud-left-w) minmax(0, 1fr) var(--hud-right-w);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--hud-col-gap);
+    min-height: 0;
+  }
+
+  .cockpit.overview-screen .twin-panel {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 0;
+    pointer-events: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: radial-gradient(ellipse at 50% 48%, #151c26, #06090e 86%);
+  }
+
+  /* 四周柔光暗角渐隐，让左右与底部模块自然悬浮在三维实景之上 */
+  .cockpit.overview-screen .scene-vignette {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgba(4, 7, 12, 0.78) 0%, rgba(4, 7, 12, 0.44) 20%, rgba(4, 7, 12, 0.04) 30%, transparent 45%, transparent 55%, rgba(4, 7, 12, 0.04) 70%, rgba(4, 7, 12, 0.46) 80%, rgba(4, 7, 12, 0.80) 100%),
+      linear-gradient(180deg, rgba(4, 7, 12, 0.76) 0%, rgba(4, 7, 12, 0.34) 15%, transparent 25%, transparent 78%, rgba(4, 7, 12, 0.46) 89%, rgba(4, 7, 12, 0.82) 100%);
+  }
+
+  .cockpit.overview-screen > .topbar,
+  .cockpit.overview-screen > .subbar,
+  .cockpit.overview-screen > .kpis,
+  .cockpit.overview-screen > .bottom-grid,
+  .cockpit.overview-screen > footer {
+    position: relative;
+    z-index: 10;
+  }
+
+  .cockpit.overview-screen > .main-grid > .left-column {
+    grid-column: 1;
+    grid-row: 1;
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    display: grid;
+    grid-template-rows: minmax(0, 1.24fr) minmax(0, 0.88fr) minmax(0, 1.04fr);
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .cockpit.overview-screen > .main-grid > .right-column {
+    grid-column: 3;
+    grid-row: 1;
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+    display: grid;
+    grid-template-rows: minmax(0, 1.06fr) minmax(0, 1.24fr) minmax(0, 0.86fr);
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .cockpit.overview-screen > .main-grid > .column > .panel {
+    pointer-events: auto;
+  }
+
+  .cockpit.overview-screen > .bottom-grid {
+    pointer-events: none;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 10px;
+  }
+
+  .cockpit.overview-screen > .bottom-grid > .panel {
+    pointer-events: auto;
+  }
+
+  /* 三维视窗内交互控件精准对齐中心开放视窗，自适应分辨率零遮挡 */
+  .cockpit.overview-screen .scene-heading {
+    top: var(--stage-top);
+    left: var(--stage-left);
+    right: var(--stage-right);
+    padding: 0;
+    z-index: 5;
+  }
+
+  .cockpit.overview-screen .scene-heading > div {
+    background: rgba(6, 10, 16, 0.42);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--im-line);
+    border-radius: 7px;
+    padding: 6px 12px;
+  }
+
+  .cockpit.overview-screen .scene-heading h2 {
+    font-size: 18px;
+    margin: 1px 0 0;
+  }
+
+  .cockpit.overview-screen .scene-heading p {
+    font-size: 11px;
+    margin: 2px 0 0;
+  }
+
+  .cockpit.overview-screen .scene-browser-entry {
+    top: var(--stage-top);
+    right: var(--stage-right);
+    z-index: 6;
+    backdrop-filter: blur(10px);
+  }
+
+  .cockpit.overview-screen .scene-heading .process-map-trigger {
+    margin-right: 102px;
+    backdrop-filter: blur(10px);
+  }
+
+  .cockpit.overview-screen .scene-tools {
+    top: calc(var(--stage-top) + 44px);
+    right: var(--stage-right);
+    z-index: 5;
+    background: rgba(6, 10, 16, 0.46);
+    border: 1px solid var(--im-line);
+    backdrop-filter: blur(8px);
+  }
+
+  .cockpit.overview-screen .scene-bottom {
+    left: var(--stage-left);
+    right: var(--stage-right);
+    bottom: var(--stage-bottom);
+    z-index: 5;
+    background: rgba(6, 10, 16, 0.44);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--im-line);
+    border-radius: 9px;
+    padding: 6px 10px 4px;
+  }
+
+  .cockpit.overview-screen .north {
+    left: calc(var(--stage-left) + 4px);
+    bottom: calc(var(--stage-bottom) + 80px);
+    z-index: 5;
+  }
+
+  .cockpit.overview-screen .model-key {
+    right: var(--stage-right);
+    bottom: calc(var(--stage-bottom) + 78px);
+    z-index: 5;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    background: rgba(6, 10, 16, 0.44);
+    border: 1px solid var(--im-line-soft);
+    border-radius: 999px;
+    padding: 4px 10px;
+    backdrop-filter: blur(6px);
+  }
+
+  /* 顶部半透明建筑感标题栏 + 双侧科技光束线 */
+  .cockpit.overview-screen .topbar {
+    background: linear-gradient(180deg, rgba(6, 10, 16, 0.72), rgba(6, 10, 16, 0.28));
+    border: 0;
+    border-bottom: 1px solid var(--im-line-strong);
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: blur(8px);
+    padding: 0 8px;
+  }
+
+  .cockpit.overview-screen .title-line {
+    display: block;
+    background: linear-gradient(90deg, transparent, var(--im-accent));
+    height: 1.5px;
+    opacity: 0.72;
+  }
+
+  .cockpit.overview-screen .title-line.right {
+    background: linear-gradient(90deg, var(--im-accent), transparent);
+  }
+
+  .cockpit.overview-screen .title h1 {
+    font-size: 21px;
+    letter-spacing: 3px;
+    color: #f8fafc;
+    text-shadow: 0 2px 18px var(--im-glow);
+  }
+
+  .cockpit.overview-screen .subbar {
+    background: rgba(6, 10, 16, 0.34);
+    border: 1px solid var(--im-line-soft);
+    border-bottom-color: var(--im-line);
+    border-radius: 7px;
+    backdrop-filter: blur(8px);
+    box-shadow: none;
+  }
+
+  .cockpit.overview-screen .kpis {
+    grid-auto-rows: minmax(62px, 66px);
+    gap: 8px;
+  }
+
+  .cockpit.overview-screen .kpi {
+    background: rgba(6, 10, 16, 0.36);
+    border: 1px solid var(--im-line-soft);
+    border-top: 1px solid var(--im-line);
+    border-radius: 7px;
+    backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    padding: 5px 10px;
+  }
+
+  .cockpit.overview-screen .kpi:hover {
+    background: rgba(12, 18, 28, 0.56);
+    border-color: var(--im-line-strong);
+  }
+
+  .cockpit.overview-screen .kpi > div:last-child {
+    grid-template-rows: 13px 23px auto;
+  }
+
+  .cockpit.overview-screen .kpi .kpi-value {
+    font-size: 21px;
+    color: #f8fafc;
+  }
+
+  .cockpit.overview-screen .kpi::after {
+    opacity: 0.22;
+  }
+
+  /* 高通透烟熏玻璃悬浮卡片 + 标题底部发光短条 */
+  .cockpit.overview-screen .panel {
+    background: linear-gradient(180deg, rgba(6, 10, 16, 0.44), rgba(6, 10, 16, 0.28));
+    border: 1px solid var(--im-line-soft);
+    border-top: 1px solid var(--im-line);
+    border-radius: 7px;
+    backdrop-filter: blur(7px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+
+  .cockpit.overview-screen .panel-heading {
+    background: transparent;
+    border-bottom: 1px solid var(--im-line);
+    position: relative;
+    min-height: 28px;
+    height: 28px;
+    padding: 0 10px;
+  }
+
+  .cockpit.overview-screen .panel-heading::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 42px;
+    height: 2px;
+    background: var(--im-accent);
+    box-shadow: 0 0 10px var(--im-glow);
+  }
+
+  .cockpit.overview-screen .panel-heading h2 {
+    font-size: 13.5px;
+  }
+
+  .cockpit.overview-screen .panel-heading h2 i {
+    background: var(--im-accent);
+    box-shadow: 0 0 8px var(--im-glow);
+  }
+
+  .cockpit.overview-screen .line-card,
+  .cockpit.overview-screen .alarm-row[data-tone],
+  .cockpit.overview-screen .rs485-dashboard > div:not(:first-child) {
+    background: rgba(4, 8, 14, 0.36);
+    border-color: var(--im-line-soft);
+  }
+
+  .cockpit.overview-screen .line-card[data-view="soap"] {
+    background: linear-gradient(125deg, color-mix(in srgb, var(--im-accent) 16%, rgba(6, 10, 16, 0.42)), rgba(6, 10, 16, 0.32));
+  }
+
+  .cockpit.overview-screen .production-panel .line-card {
+    margin: 0 8px 6px;
+    padding: 5px 8px;
+  }
+
+  .cockpit.overview-screen .line-stats b {
+    font-size: 18px;
+  }
+
+  .cockpit.overview-screen #mani-home-summary {
+    padding: 4px 10px 7px;
+    gap: 3px;
+    font-size: 12px;
+  }
+
+  .cockpit.overview-screen #mani-home-summary > div {
+    padding: 2px 0;
+  }
+
+  .cockpit.overview-screen .top-nav a.active,
+  .cockpit.overview-screen .view-tabs button.active,
+  .cockpit.overview-screen .scene-browser-entry,
+  .cockpit.overview-screen .dashboard-monitor-link,
+  .cockpit.overview-screen .dashboard-review-links a:first-child {
+    background: var(--im-active-bg);
+    border-color: rgba(125, 211, 252, 0.58);
+    color: var(--im-active-ink);
+  }
+
+  .cockpit.overview-screen > footer {
+    background: rgba(6, 10, 16, 0.42);
+    border-top: 1px solid var(--im-line-soft);
+    border-radius: 5px;
+    padding: 0 10px;
+    backdrop-filter: blur(6px);
+  }
+}
+
+/* --- B. 全站业务子页与独立模块：微网格环境光 + 稳重半透明磨砂玻璃 --- */
+body:not(.viewer-workspace):not(:has(> #viewport)) {
+  background-color: #050b14;
+  background-image:
+    radial-gradient(ellipse 980px 460px at 56% -6%, rgba(34, 211, 238, 0.15), transparent 64%),
+    radial-gradient(ellipse 680px 440px at 88% 92%, rgba(56, 189, 248, 0.09), transparent 65%),
+    linear-gradient(rgba(125, 211, 252, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.032) 1px, transparent 1px),
+    linear-gradient(180deg, #050b14 0%, #081526 100%);
+  background-size: auto, auto, 44px 44px, 44px 44px, auto;
+  background-attachment: fixed;
+}
+
+#platform .p-sidebar,
+.mani-sidebar {
+  background: rgba(6, 15, 28, 0.78);
+  border-right: 1px solid rgba(125, 211, 252, 0.16);
+  backdrop-filter: blur(18px);
+  box-shadow: 10px 0 36px rgba(0, 0, 0, 0.42);
+}
+
+#platform .p-topbar,
+#platform .p-section-nav,
+header.top,
+.lp-topbar {
+  background: rgba(7, 16, 30, 0.66);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+  backdrop-filter: blur(16px);
+}
+
+#platform :is(
+  .p-box, .p-stat, .p-asset-hero, .p-device-card, .p-inventory,
+  .status-distribution, .status-legend, .monitor-connection, .monitor-summary,
+  .rs485-live-panel, .sensor-source-banner, .sensor-card,
+  .viz-chart-card, .viz-order-column, .viz-order-card,
+  .ops-scenario-card, .ops-task-card, .ops-inspection-stats button,
+  .ops-binding-stats, .ops-checkpoint, .equipment-cutaway,
+  .ai-input-panel, .ai-workspace
+),
+:is(main[data-mani-module], .console-live, .console-replay) .panel,
+.console-kpis, .console-command, .camera-dock, .ledger-detail, #ledger-list,
+.lp-panel, .lp-gas-card, .settings, .tank-controls, .tank-panel, .tank-single,
+.plant-process-map {
+  background: var(--im-card-bg);
+  border: 1px solid var(--im-line-soft);
+  border-top-color: var(--im-line);
+  border-radius: 9px;
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.30);
+}
+
+#platform :is(
+  .monitor-device, .monitor-sensor, .rs485-live-card,
+  .p-queue-item, .alarm-reading-evidence, .p-area-tree,
+  .response-rail, .p-review-controls, .record-item
+) {
+  background: var(--im-inner-bg);
+  border: 1px solid var(--im-line-soft);
+  border-radius: 7px;
+  backdrop-filter: blur(8px);
+}
+
+#platform .p-table th {
+  background: var(--im-table-th);
+  border-bottom: 1px solid var(--im-line);
+}
+
+#platform .p-table tbody tr:hover {
+  background: var(--im-row-hover);
+}
+
+#platform .p-button.primary,
+#platform .ai-button.primary,
+.lp-button.lp-primary,
+main[data-mani-module] button.primary {
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  border-color: rgba(125, 211, 252, 0.58);
+  color: #f0fbff;
+  font-weight: 600;
+}
+
+/* --- C. 三维浏览工作区（model-browser）：高通透悬浮 HUD --- */
+body.viewer-workspace #browser-modebar,
+body.viewer-workspace #browser-sidebar,
+body.viewer-workspace #selection,
+body.viewer-workspace .workspace-tool-panel,
+body.viewer-workspace #browser-mani,
+body.viewer-workspace #view-label,
+body.viewer-workspace .hint,
+body:has(> #viewport) header .identity,
+body:has(> #viewport) header .tools {
+  background: var(--im-3d-hud);
+  border: 1px solid var(--im-line-soft);
+  border-top-color: var(--im-line);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+body.viewer-workspace #browser-modebar button[aria-pressed="true"],
+body.viewer-workspace #browser-modebar button[aria-selected="true"] {
+  background: var(--im-active-bg);
+  border-color: var(--im-line-strong);
+  color: var(--im-active-ink);
+}
+
+#toast.toast {
+  z-index: 60;
+}
+
+/* ==========================================================================
+   5. 辅助功能与高对比度 / 减少动态支持
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .cockpit.overview-screen .panel,
+  .cockpit.overview-screen .kpi,
+  #platform :is(.p-box, .p-stat, .p-device-card, .p-button),
+  .lp-panel,
+  .lp-button {
+    border: 1px solid CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+    box-shadow: none !important;
+  }
+}

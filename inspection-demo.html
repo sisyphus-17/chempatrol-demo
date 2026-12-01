@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>巡检演示 · 化巡智控</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#09151e;color:#e3f5fa}body{max-width:1100px;margin:0 auto;padding:26px 32px}a{color:#70dbec}h1{font-size:36px;margin:40px 0 4px}p{color:#b5cbd5}main{display:grid;grid-template-columns:1fr 340px;gap:24px;margin-top:24px}section{background:#10212d;border:1px solid #285064;border-radius:12px;padding:24px}ol{line-height:2.1;padding-left:24px}button{background:#14607a;color:white;border:1px solid #399cb3;border-radius:7px;padding:10px 16px;font:inherit;cursor:pointer}button:disabled{opacity:.5}progress{width:100%;accent-color:#56d8e8}output{display:block;color:#a5f4f7;margin-top:12px}svg{width:100%;height:auto;margin-top:18px}circle{fill:#183744;stroke:#569cab;stroke-width:3}circle[data-done]{fill:#287b88;stroke:#adfcff}svg text{fill:#ebfcff;text-anchor:middle;dominant-baseline:middle}
+</style></head><body><header><a href="./">返回化巡智控驾驶舱</a></header><h1>厂区巡检演示</h1><p>使用六个样例巡检点演示巡检进度和回执。</p>
+<main><section><h2>巡检路线</h2>
+<svg viewBox="0 0 540 280" role="img" aria-label="六点样例巡检路线">
+<path d="M75 75 H465 V205 H75 Z" fill="none" stroke="#41798b" stroke-width="5" stroke-dasharray="8 8"/>
+<circle cx="75" cy="75" r="29"/><circle cx="270" cy="75" r="29"/><circle cx="465" cy="75" r="29"/><circle cx="465" cy="205" r="29"/><circle cx="270" cy="205" r="29"/><circle cx="75" cy="205" r="29"/>
+<text x="75" y="75">P1</text><text x="270" y="75">P2</text><text x="465" y="75">P3</text><text x="465" y="205">P4</text><text x="270" y="205">P5</text><text x="75" y="205">P6</text></svg>
+<button id="start">播放演示</button><output id="state">等待播放</output></section>
+<section><h2>巡检回执</h2><progress id="progress" value="0" max="6" aria-label="到达巡检点进度"></progress><ol id="receipts"></ol></section></main>
+<script>
+const start=document.getElementById('start'), statusLine=document.getElementById('state'), progress=document.getElementById('progress'), receipts=document.getElementById('receipts'), points=[...document.querySelectorAll('circle')];
+start.addEventListener('click',()=>{
+  start.disabled=true; progress.value=0; receipts.replaceChildren(); points.forEach(point=>point.removeAttribute('data-done')); statusLine.value='正在巡检';
+  let index=0;
+  const run=setInterval(()=>{
+    points[index].setAttribute('data-done','');
+    index+=1; progress.value=index;
+    const receipt=document.createElement('li'); receipt.textContent='P'+index+' 已到达（演示）'; receipts.append(receipt);
+    statusLine.value='已到达 '+index+' / 6 个巡检点';
+    if(index===points.length){clearInterval(run);start.disabled=false;statusLine.value='六点巡检完成 · 已生成演示回执';}
+  },650);
+});
+</script></body></html>

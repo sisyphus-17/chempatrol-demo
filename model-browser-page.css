@@ -1,0 +1,12 @@
+#platform[data-page=twin] .p-content{padding:0;gap:0;overflow:hidden;display:flex;min-height:0;position:relative}
+#platform[data-page=twin] .p-body{height:100dvh;display:flex;flex-direction:column;min-height:0}
+.model-browser-host{position:relative;min-height:0;min-width:0;flex:1}
+#model-browser-frame{border:0;display:block;flex:1;width:100%;height:100%;min-height:0;background:#09202c}
+.model-browser-loading{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:15px;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a424b,#0b1d2c 65%);color:#b3d3d7;pointer-events:none}
+.model-browser-loading>span{font:20px Consolas;letter-spacing:.2em;color:#7ed3be}.model-browser-loading>b{font-size:20px;font-weight:400}.model-browser-loading>small{font-size:13px;color:#85a6b7}
+.scene-browser-entry{position:absolute;top:15px;right:18px;z-index:5;border:1px solid #557f88;background:#12323de8;color:#a3dfd6;padding:8px 13px;border-radius:5px;font-size:12px;text-decoration:none;white-space:nowrap}
+.twin-panel:has(.scene-browser-entry) .scene-version{margin-inline-end:112px;flex:0 0 auto;white-space:nowrap}
+.equipment-browser-link{color:#a3d8d5;border:1px solid #527d87;background:#143744;border-radius:4px;text-decoration:none;font-size:12px;padding:6px 10px;white-space:nowrap}
+.v71-dialog-toolbar .equipment-browser-link{margin-left:auto}
+@media(max-width:1400px){.scene-browser-entry{font-size:10px;padding:7px 9px;top:12px;right:12px}.twin-panel:has(.scene-browser-entry) .scene-version{margin-inline-end:88px}.equipment-browser-link{font-size:11px;padding:5px 7px}}
+@media(max-width:700px){#platform[data-page=twin] .p-body{height:100dvh;display:flex;flex-direction:column;min-height:0}#platform[data-page=twin] .p-content{flex:1;min-height:0;height:auto}#platform[data-page=twin] .p-topbar,#platform[data-page=twin] .p-section-nav,#platform[data-page=twin] .p-footer{flex:none}.equipment-browser-link{font-size:10px;padding:5px}.scene-browser-entry{top:10px;right:9px}.twin-panel:has(.scene-browser-entry) .scene-version{display:none}.equipment-cutaway-meta:has(.equipment-browser-link){gap:5px;flex-wrap:wrap;justify-content:flex-end}}

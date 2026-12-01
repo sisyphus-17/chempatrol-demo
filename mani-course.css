@@ -1,0 +1,14 @@
+.mani-course-labels {
+  position:absolute; inset:0; z-index:2; pointer-events:none;
+}
+.mani-course-label {
+  position:absolute; transform:translate(-50%,-100%); white-space:nowrap;
+  padding:2px 5px; border:1px solid #74a7ae; border-radius:3px;
+  background:#102632ee; color:#e5f6f9; font:700 10px/1.3 system-ui,sans-serif;
+}
+.mani-course-area { opacity:.9; }
+.mani-course-connector { color:#a9f2e3; border-color:#519e97; }
+.mani-course-vehicle { z-index:1; transform:translate(-50%,-192%); color:#ffdea1; border-color:#c9954e; }
+.mani-course-station[data-point-status="visited"],
+.mani-course-vehicle[data-sync="moving"] { border-color:#5cdbbf; color:#9bffe4; }
+.mani-course-station[data-point-status="next"] { border-color:#ffce78; color:#ffdb93; }

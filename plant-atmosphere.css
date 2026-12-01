@@ -1,0 +1,50 @@
+.plant-weather-status {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 6px;
+  color: #ebf4fa;
+  background: #122531e8;
+  border: 1px solid #a7c6d34d;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.scene-heading .plant-weather-status { pointer-events: auto; }
+.plant-precipitation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.plant-precipitation[hidden] { display: none; }
+
+.viewer-workspace > .plant-weather-status {
+  position: absolute;
+  bottom: var(--gutter);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  margin-top: 0;
+}
+
+
+.plant-night-preview {
+  display: inline-block;
+  vertical-align: baseline;
+  margin-left: 7px;
+  padding: 0 0 0 7px;
+  border: 0;
+  border-left: 1px solid #a7c6d34d;
+  border-radius: 0;
+  background: transparent;
+  color: #a5e0df;
+  font: inherit;
+  cursor: pointer;
+}
+.plant-weather-status .plant-night-preview[hidden] { display: none; }
+.plant-night-preview:focus-visible { outline: 2px solid #a5e0df; outline-offset: 2px; }

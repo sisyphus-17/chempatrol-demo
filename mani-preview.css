@@ -1,0 +1,69 @@
+/* Keep the dashboard viewport and let its renderer size the original canvas. */
+html.mani-preview,
+html.mani-preview body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.mani-preview .cockpit.overview-screen,
+.mani-preview .cockpit.overview-screen > .main-grid,
+.mani-preview .cockpit.overview-screen > .main-grid > .twin-panel {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  overflow: hidden;
+}
+
+.mani-preview body > :not(.cockpit),
+.mani-preview .cockpit > :not(.main-grid),
+.mani-preview .main-grid > :not(.twin-panel),
+.mani-preview .twin-panel > :not(#viewport):not(.scene-vignette):not(#markers),
+.mani-preview:not(.mani-two-lines) #markers,
+.mani-preview #markers .map-marker:not([data-patrol-line]),
+.mani-preview #viewport > :not(canvas):not(.mani-course-labels) {
+  display: none !important;
+}
+
+.mani-preview #markers {
+  pointer-events: none;
+}
+
+.mani-preview #markers .map-marker[data-patrol-line] .marker-label {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.mani-preview .mani-course-station:has(.mani-pick-station) {
+  z-index: 3; padding: 0; border: 0; background: transparent;
+}
+.mani-preview .mani-pick-station {
+  pointer-events: auto; user-select: none; position: relative; cursor: pointer;
+  display: flex; justify-content: center; align-items: center; gap: 3px;
+  min-width: 30px; min-height: 23px; padding: 2px 5px;
+  border: 1px solid #94c7cd; border-radius: 5px; background: #12333fed;
+  color: #eefafb; font: 650 12px/1 "Segoe UI",sans-serif;
+}
+.mani-preview .mani-pick-station:is(:hover,:focus-visible):enabled {
+  outline: 2px solid #ffdc94; outline-offset: 1px;
+}
+.mani-preview .mani-pick-station[aria-pressed="true"] {border-color: #a3ffe1; background: #146952;}
+.mani-preview .mani-pick-station[data-order]::after {
+  content: attr(data-order); padding: 1px 3px; border-radius: 3px; color: #174337; background: #b2f7d9; font-size: 10px;
+}
+.mani-preview .mani-pick-station:disabled {cursor: default; opacity: 1;}
+.mani-preview [data-point-status="visited"] .mani-pick-station:disabled {border-color: #66d5b2; color: #a2ffe0;}
+.mani-preview [data-point-status="next"] .mani-pick-station:disabled {outline: 2px solid #ffce78; color: #ffdc9a;}

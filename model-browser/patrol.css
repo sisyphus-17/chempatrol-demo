@@ -1,0 +1,40 @@
+#robot-plan-actions,.robot-plan-buttons{display:flex;gap:6px;margin:9px 0}
+#robot-plan-actions button,.robot-plan-buttons button{flex:1;min-height:34px;padding:5px;font-size:12px}
+#robot-plan-new,#robot-plan-save{color:#c9fff2;background:#163d3d;border:1px solid #66d5bf80}
+#robot-panel[data-planning=true]>:not(.robot-panel-heading):not(h2):not(#robot-planner),#robot-plan-actions[hidden],#robot-plan-edit[hidden],#robot-planner[hidden]{display:none}
+#robot-panel #robot-planner h3{font-size:16px;color:#93f1db;margin:0 0 10px}
+.robot-plan-map-actions{display:flex;gap:6px;margin-bottom:9px}
+.robot-plan-map-actions button{flex:1;font-size:11px;padding:5px 6px;border-color:#66d5bf55}
+#robot-planner label,#robot-plan-summary,#robot-plan-hint{font-size:12px;line-height:1.55;color:#bfd6d4}
+#robot-planner input{background:#0b2129;border:1px solid #5ca19580;color:#effefb;border-radius:4px;padding:6px;font:inherit}
+#robot-planner input:focus-visible{outline:2px solid #6ce5cc;outline-offset:1px}
+#robot-plan-name{display:block;width:100%;margin-top:4px;font-size:13px!important}
+#robot-plan-hint{min-height:38px;margin:10px 0 5px}
+#robot-plan-hint.is-error{color:#ffc885}
+.robot-plan-legend{display:flex;flex-wrap:wrap;gap:4px 9px;font-size:11px;color:#f4e6ac}
+.robot-plan-legend span:nth-child(2){color:#ffab49}
+.robot-plan-legend span:nth-child(3){color:#a9bcff}
+.robot-plan-legend span:nth-child(4){color:#7bf2be}
+#robot-plan-points{list-style:none;margin:8px 0 0;padding:0;max-height:190px;overflow-y:auto;scrollbar-width:thin}
+#robot-plan-points li{display:grid;grid-template-columns:1fr auto;gap:3px 5px;align-items:center;padding:6px 0;border-bottom:1px solid #70b3b12c}
+#robot-plan-points strong{font-size:12px;color:#e1eeeb}
+#robot-plan-points small{grid-area:2/1;color:#9dbdbb;font:10px Consolas,monospace}
+#robot-plan-points label{grid-area:1/2/span 2/2;white-space:nowrap}
+#robot-plan-points input{width:45px;padding:4px}
+#robot-plan-summary{margin:8px 0 0}
+canvas.patrol-picking{cursor:crosshair}
+#robot-route-detail{margin:8px 0 10px;border:1px solid #86c6cb30;border-radius:5px;background:#0c1d24}
+#robot-route-detail summary{padding:8px 9px;color:#d6efea;font-size:12px;cursor:pointer}
+#robot-route-summary{margin-left:5px;color:#9fbcb9;font-size:10px}
+#robot-route-steps{margin:0;padding:0 8px 7px;list-style:none;max-height:150px;overflow:auto;scrollbar-width:thin}
+#robot-route-steps li{display:grid;grid-template-columns:68px minmax(0,1fr);gap:6px;padding:5px 6px;font-size:11px;line-height:1.4;color:#b8cecd;border-left:2px solid transparent}
+#robot-route-steps li b{font-size:10px;font-weight:600;color:#82cad5}
+#robot-route-steps li[data-phase=observe] b{color:#ffdf88}
+#robot-route-steps li[data-phase=turn] b{color:#ffa773}
+#robot-route-steps li[data-phase=switch] b{color:#b9a5ff}
+#robot-route-steps li[data-phase=return] b{color:#a6b8ff}
+#robot-route-steps li[aria-current]{background:#203f47;border-color:#71e5ce;color:#eefdf9}
+#robot-route-steps li.is-done span{color:#8de2ad}
+#robot-panel .robot-summary{padding:10px 0}
+#robot-panel .robot-current{padding:10px 0;gap:5px}
+#robot-panel .robot-progress-track{margin:6px 0 10px}

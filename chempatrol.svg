@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">化巡智控</title>
+  <defs>
+    <linearGradient id="tile" x2="0.8" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#16384B"/>
+      <stop offset="1" stop-color="#071B2C"/>
+    </linearGradient>
+    <linearGradient id="route" x1="12" y1="14" x2="50" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#78F2E5"/>
+      <stop offset="1" stop-color="#28B8D3"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="14" fill="url(#tile)" stroke="#285469"/>
+  <path d="m38 12.8-6-3.5-20 11.5v22.4l20 11.5 20-11.5V27" fill="none" stroke="url(#route)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M50.7 13.3 38.9 36.1 27.9 27.7Z" fill="#C1FFF1"/>
+  <path d="m27 29.5 10.5 8-17.6 6.4Z" fill="#3BC9D6"/>
+</svg>

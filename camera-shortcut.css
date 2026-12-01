@@ -1,0 +1,14 @@
+.camera-shortcut{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap}
+.camera-shortcut .mani-entry{min-width:0;display:inline-flex;align-items:center;justify-content:center;padding:5px 12px;min-height:34px;border:1px solid #447981;border-radius:4px;background:#14323e;color:#d2f4f3;text-decoration:none;font-size:13px;font-weight:600}
+.camera-shortcut .mani-entry:hover{background:#204752}
+.camera-shortcut a:focus-visible{outline:2px solid #83d9dd;outline-offset:2px}
+.camera-status{font-size:12px;color:#b5c8d2}
+.p-topbar > .camera-shortcut{margin-left:auto}
+
+#mani-home-summary{padding:0 12px;margin:0;display:grid;gap:0}#mani-home-summary>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #28404e}#mani-home-summary>div:last-child{border:0}#mani-home-summary dt{color:#a8bdcc}#mani-home-summary dd{margin:0;color:#d3ebe9;text-align:right;overflow-wrap:anywhere}
+#simulated-fleet{margin-left:auto;position:relative;z-index:12;font-size:13px;color:#b7d4db}
+#simulated-fleet summary{cursor:pointer;padding:7px 11px}#simulated-fleet>div{position:absolute;right:0;min-width:310px;background:#102732;border:1px solid #496570;padding:8px;border-radius:5px}#simulated-fleet>div>a{display:block;white-space:normal;padding:7px;text-decoration:none;color:#cbe9e7}
+[data-run-receipts]{padding:8px 12px;font-size:13px;color:#a9c7cf}[data-run-receipts] p{margin:4px 0}
+
+.p-section-nav:has(#simulated-fleet[open]){overflow:visible;z-index:25;position:relative}
+.simulation-task-return{max-width:210px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"><script src="./demo-runtime.js"></script><link rel="stylesheet" href="./demo.css"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050b14"><title>化巡智控 · 公开展示</title><meta name="description" content="化巡智控设备运行平台，厂区总览、运行监控、设备与测点、报警与工单、巡检作业、三维与建模。"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./platform.css"><link rel="stylesheet" href="./status-colors.css"><link rel="stylesheet" href="./sensor.css"><link rel="stylesheet" href="./monitor.css"><link rel="stylesheet" href="./workspace.css"><link rel="stylesheet" href="./screen-fit.css"><link rel="stylesheet" href="./overview.css"><link rel="stylesheet" href="./mani-course.css"><link rel="stylesheet" href="./trend.css">
+<link rel="stylesheet" href="./operational-viz.css">
+<link rel="stylesheet" href="./ops.css">
+<link rel="stylesheet" href="./config-data.css">
+<link rel="stylesheet" href="./visual-system.css">
+<link rel="stylesheet" href="./equipment-cutaway.css">
+<link rel="stylesheet" href="./observatory.css">
+<link rel="stylesheet" href="./operations-studio.css">
+<link rel="stylesheet" href="./experience-polish.css"><link rel="stylesheet" href="./model-v71.css">
+<link rel="stylesheet" href="./model-browser-page.css">
+<link rel="stylesheet" href="./live-panel.css"><link rel="stylesheet" href="./vision-evidence.css">
+<link rel="stylesheet" href="./rs485-sensors.css">
+<link rel="stylesheet" href="./ai-modeling.css?v=layer-growth-20261112">
+<link rel="stylesheet" href="./desktop-layout.css">
+<link rel="stylesheet" href="./camera-shortcut.css"><link rel="icon" type="image/x-icon" href="./favicon.ico?v=3d" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256"><link rel="stylesheet" href="./plant-production.css"><link rel="stylesheet" href="./plant-process-map.css"><link rel="stylesheet" href="./plant-atmosphere.css">
+<link rel="stylesheet" href="./field-workspace.css">
+<link rel="stylesheet" href="./platform-fullscreen.css"><link rel="stylesheet" href="./aero-glass-theme.css"></head>
+<body><div class="public-demo-notice" role="note">公开展示 · 所有测点和任务均为演示样例</div>
+<div class="cockpit overview-screen">
+  <header class="topbar">
+    <div class="brand"><img class="platform-mark" src="./chempatrol-3d.png" width="36" height="36" alt=""><div><strong>化巡智控<span>CHEMPATROL</span></strong><small>工业现场 · 感知每一处变化</small></div></div>
+    <div class="title"><span class="title-line"></span><div><h1>数字孪生 · 智慧运行驾驶舱</h1><p>DIGITAL TWIN OPERATION CENTER</p></div><span class="title-line right"></span></div>
+    <div class="header-right"><div class="clock"><b id="clock">--:--:--</b><span id="date"></span></div><span data-platform-fullscreen-slot></span></div>
+  </header>
+  <div class="subbar"><nav class="top-nav" aria-label="平台导航"><a href="#/dashboard" class="workspace-link active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>厂区总览</span></a><a href="#/monitor" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>运行监控</span></a><a href="#/devices" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21V9l6 4V9l6 4V3h4v18H3Z"/><path d="M7 17h1m4 0h1m4 0h1"/></svg><span>设备与测点</span></a><a href="#/alarms" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3h.01"/></svg><span>报警与工单</span></a><a href="#/inspections" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg><span>巡检作业</span></a><a href="#/twin" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5m-9 5v10M7 4.8l9 5"/></svg><span>三维与建模</span></a></nav><div class="data-status"><span class="pulse amber"></span><span id="sensor-source-badge" class="sensor-source-badge">数据采集中</span><span class="separator"></span><span>当前批次 <b>B-2026-01</b></span><button id="source" class="text-btn">数据说明 <span>↗</span></button></div></div>
+  <section class="kpis" aria-label="核心指标" id="kpis"></section>
+  <main class="main-grid">
+    <aside class="column left-column">
+      <section class="panel production-panel"><div class="panel-heading"><h2><i></i>产线运行总览</h2><span class="eyebrow">PRODUCTION</span></div>
+        <button class="line-card selected" data-view="soap"><div class="line-top"><span class="line-number">01</span><div><h3><span class="overview-long-name">歧化松香酸钾皂产线</span><span class="overview-short-name">皂化产线</span></h3><span>ROSIN POTASSIUM SOAP</span></div><span class="badge green">演示运行</span></div><div class="line-stats"><div><span>釜体温度</span><b>158.0<small> ℃</small></b></div><div><span>釜内压力</span><b>0.48<small> MPa</small></b></div><div><span>釜内液位</span><b>68.4<small> %</small></b></div></div><div class="line-foot"><span class="dot green-dot"></span>皂化反应单元 <span>查看空间位置 →</span></div></button>
+        <button class="line-card" data-view="bd"><div class="line-top"><span class="line-number cyan-number">02</span><div><h3><span class="overview-long-name">丁二烯碱洗产线</span><span class="overview-short-name">碱洗产线</span></h3><span>BUTADIENE CAUSTIC WASH</span></div><span class="badge cyan">测点采集</span></div><div class="line-stats"><div><span>碱洗液位</span><b data-simulated-tag="LT-BD-V-101">—</b></div><div><span>水洗液位</span><b data-simulated-tag="LT-BD-V-102">—</b></div><div><span>分离液位</span><b data-simulated-tag="LT-BD-V-103">—</b></div></div><div class="line-foot"><span class="dot cyan-dot"></span><span id="bd-simulated-source">模拟 · 等待采集</span><span>定位 →</span></div></button>
+      </section>
+      <section class="panel health-panel"><div class="panel-heading"><h2><i></i>设备健康分布</h2><button class="text-btn" id="device-list">设备台账 ↗</button></div><div class="health-body"><div id="health-chart" class="health-chart" role="img" aria-label="设备状态分布图"></div><div class="health-legend" id="health-legend"></div></div><div class="health-tip"><span data-icon="activity"></span><span>重点关注 <b>P-109A</b> 轴承温升</span><button class="text-btn" id="focus-device">定位 →</button></div></section>
+      <section class="panel patrol-panel"><div class="panel-heading"><h2><i></i>实车巡检</h2><a href="./mani.html#/patrol" class="panel-link">进入厂区巡检 ↗</a></div><dl id="mani-home-summary"><div><dt>执行车</dt><dd>MANI-01 <a class="panel-link home-tracking-link" href="./mani.html#/replay">实测回放</a></dd></div><div><dt>机载相机</dt><dd><a href="./mani.html#/live" class="panel-link home-camera-link"><span data-home-camera>正在读取</span> ↗</a></dd></div><div><dt>当前作业</dt><dd data-home-operation>正在读取</dd></div><div><dt>专项视觉</dt><dd class="home-vision-links"><a href="./tank-camera.html" class="panel-link" aria-label="进入罐壁巡检">罐壁巡检 ↗</a><a href="./live.html" class="panel-link" aria-label="进入 AI 实时监测">AI 监测 ↗</a></dd></div></dl></section>
+    </aside>
+    <section class="twin-panel" aria-label="厂区数字孪生模型">
+      <div class="scene-heading"><div><span class="eyebrow">PLANT DIGITAL TWIN</span><h2 id="scene-title">全厂空间总览</h2><p id="scene-description">18 公顷厂区 · 双产线空间模型</p></div><button type="button" id="overview-process-map" class="process-map-trigger">工艺流程</button><span class="scene-version">V7.1 <i></i> MODEL</span></div>
+      <a class="scene-browser-entry" href="#/twin">三维浏览 ↗</a><div id="viewport" aria-label="三维厂区，拖动旋转，滚轮缩放"></div><div class="scene-vignette"></div><div id="markers" class="markers"></div>
+      <div class="overview-mani-course" hidden>
+        <span id="overview-mani-state" role="status">正在读取实车状态</span>
+        <span id="overview-mani-order"></span>
+      </div>
+      <div id="loading" class="loading"><div class="loading-ring"></div><b>正在加载厂区模型</b><span id="load-progress">准备厂区模型…</span></div>
+      <div class="scene-tools"><button class="icon-btn" id="reset-view" aria-label="重置厂区视角" title="重置视角" data-icon="home"></button><button class="icon-btn" id="rotate" aria-label="自动环绕" title="自动环绕" aria-pressed="false" data-icon="rotate"></button><span></span><button class="icon-btn" id="zoom-in" aria-label="放大模型" data-icon="plus"></button><button class="icon-btn" id="zoom-out" aria-label="缩小模型" data-icon="minus"></button><span></span><button class="icon-btn" id="plan-view" aria-label="俯视总平面" title="俯视总平面" data-icon="layers"></button></div>
+      <div class="north"><span>N</span><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="23"/><path d="M30 10L38 40L30 34L22 40Z"/></svg></div>
+      <div class="model-key"><span><i class="dot muted-dot"></i>区域位置</span><span><i class="dot amber-dot"></i>预警位置</span><span><i class="dot cyan-dot"></i>巡检示意</span></div>
+      <div class="scene-bottom"><div class="view-tabs" aria-label="模型区域"><button class="active" data-view="campus">全厂总览</button><button data-view="soap">皂化装置</button><button data-view="bd">丁二烯碱洗</button><button data-view="tanks">储罐区域</button><button data-view="power">电力配套</button><button type="button" id="focus-mani-course" data-view="mani" title="定位到皂化产线实车巡检区">实车轨迹</button></div><div class="layer-bar"><span class="layer-label" data-icon="layers"></span><span>叠加图层</span><button class="active" data-layer="labels" aria-pressed="true">区域标识</button><button class="active" data-layer="risk" aria-pressed="true">预警位置</button><button data-layer="patrol" aria-pressed="false">巡检路径</button><button type="button" id="production-playback" aria-pressed="false" disabled>生产仿真</button><span class="scene-tip">拖动旋转 · 滚轮缩放</span></div></div>
+    </section>
+    <aside class="column right-column">
+      <section class="panel alarm-panel"><div class="panel-heading"><h2><i class="warning-heading"></i>风险预警摘要</h2><button class="text-btn" id="all-alarms">全部事件 ↗</button></div><div class="alarm-totals" id="alarm-totals"></div><div id="alarm-list" class="alarm-list"></div></section>
+      <section class="panel telemetry-panel"><div class="panel-heading"><h2><i></i>运行监控摘要</h2><span id="dashboard-monitor-source" class="dashboard-monitor-source">等待采集</span></div>
+<div id="telemetry" class="dashboard-monitor-body">
+<div class="dashboard-monitor-summary">
+<div><span>有效测点</span><b id="dashboard-sensor-fresh">—</b><small id="dashboard-sensor-total">/ —</small></div>
+<div><span>当前越限</span><b id="dashboard-sensor-abnormal">—</b><small>个</small></div>
+<div><span>未就绪</span><b id="dashboard-sensor-unavailable">—</b><small>个</small></div>
+</div>
+<div class="dashboard-monitor-meta"><span>最近接收 <time id="dashboard-monitor-updated">—</time></span><span id="dashboard-monitor-interval">—</span></div>
+<div id="dashboard-monitor-highlight" class="dashboard-monitor-highlight"><a hidden></a><span>等待有效采集</span></div>
+</div>
+<a class="dashboard-monitor-link" href="#/monitor">查看重点设备与传感器<span>→</span></a></section>
+      <section class="panel brain-panel"><div class="panel-heading"><h2><i></i>人机协同 · 异常复核</h2><a href="#/workorders" class="panel-link">检修工单 ↗</a></div>
+<div class="dashboard-monitor-body dashboard-review-body"><div class="dashboard-monitor-summary">
+<div><span>待处理</span><b id="dashboard-review-unhandled">—</b><small>条</small></div>
+<div><span>处理中</span><b id="dashboard-review-processing">—</b><small>条</small></div>
+<div><span>已闭环</span><b id="dashboard-review-handled">—</b><small>条</small></div>
+</div>
+<a id="dashboard-review-focus" class="dashboard-review-focus" hidden><b></b><span></span></a>
+<div id="dashboard-review-detail" class="dashboard-review-detail">暂无待处理事件</div></div>
+<div class="dashboard-review-links"><a href="#/alarms">进入复核 →</a><a id="dashboard-review-evidence" href="./mani.html#/records?status=pending">MANI 留证 ↗</a></div>
+</section>
+    </aside>
+  </main>
+  <section class="bottom-grid">
+    <section class="panel output-panel"><div class="panel-heading"><h2><i></i>24 小时产量趋势 <small>t / h</small></h2><div class="chart-actions"><div class="chart-key"><span><i class="cyan-dot"></i>模拟产量</span><span><i class="plan-key"></i>小时计划 200 t</span></div><div class="segmented"><button data-period="8">8h</button><button class="active" data-period="24">24h</button></div></div></div><div id="output-chart" class="bottom-chart" role="img" aria-label="项目示例日24小时每小时实际产量与计划对比"></div></section>
+    <section class="panel energy-panel"><div class="panel-heading"><h2><i></i>能源消耗概览</h2><span class="eyebrow">示例日累计</span></div><div class="energy-summary"><div><span>用电量</span><b id="energy-electric"></b><small>kWh</small></div><div><span>单位产品电耗</span><b id="energy-unit"></b><small>kWh/t</small></div><div><span>用水量</span><b id="energy-water"></b><small>m³</small></div></div><div id="energy-chart" role="img" aria-label="项目示例日电负荷趋势"></div></section>
+  </section>
+  <footer><div><span class="pulse green"></span>化巡智控 · 工业数字孪生可视化</div><div>V7.1 空间模型 <span>｜</span> 传感器自动采集 <span>｜</span> 多源状态监测</div><button class="text-btn" id="export">导出运行快照 ↓</button></footer>
+</div>
+<div id="platform" hidden></div>
+<div id="toast" class="toast" role="status"></div>
+<dialog id="detail-dialog"><div class="dialog-header"><div><span class="eyebrow" id="dialog-subtitle">DETAIL</span><h2 id="dialog-title"></h2></div><button id="close-dialog" class="icon-btn" aria-label="关闭详情" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
+<script type="module" src="./app.js"></script><script type="module" src="./mani-entry.js"></script><script type="module" src="./ai-modeling.js?v=layer-growth-20261112"></script><script type="module" src="./robot-patrol-entry.js"></script><script type="module" src="./platform-fullscreen.js"></script></body></html>
+

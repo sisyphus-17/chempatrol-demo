@@ -1,0 +1,52 @@
+.monitor-page{max-width:1680px;margin:0 auto}.monitor-page .p-page-heading{margin-bottom:19px}.monitor-connection{display:flex;align-items:center;gap:26px;padding:12px 16px;background:#132a39;border:1px solid #2a485d;border-radius:5px;color:#7fa0b5;font-size:11px;margin-bottom:15px}.monitor-connection>span:last-child{margin-left:auto}.monitor-connection b{color:#b2ccda;font:12px Consolas,monospace;margin-left:8px}.monitor-state{display:inline-flex;align-items:center;gap:6px;color:var(--status-color);font-size:10px;white-space:nowrap}.monitor-state i{display:inline-block;width:6px;height:6px;flex-shrink:0;background:var(--status-color);border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--status-color) 9%,transparent)}.monitor-page .status-legend{margin-bottom:19px}.monitor-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#101f2d;border:1px solid #294154;border-radius:5px;padding:15px 0;margin-bottom:24px}.monitor-summary>div{padding:0 24px;border-right:1px solid #294154;--status-color:#69d5e6}.monitor-summary>div:last-child{border:0}.monitor-summary>div>span{display:block;color:#87a6bb;font-size:10px;margin-bottom:7px}.monitor-summary b{font:29px Bahnschrift,Consolas,monospace;color:var(--status-color)}.monitor-summary small{color:#7395ad;font-size:10px;margin-left:8px}.monitor-section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 13px;gap:10px}.monitor-section-heading>div{display:flex;gap:10px;align-items:center}.monitor-section-heading>div>span{font:10px Consolas,monospace;color:#69d5e6;background:#69d5e611;border:1px solid #3c697a;border-radius:3px;padding:4px 5px}.monitor-section-heading h2{margin:0;font-size:14px;color:#c4d7e3;font-weight:500}.monitor-section-heading>a{font-size:10px;color:#84c2ce;text-decoration:none}.monitor-device-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:25px}.monitor-device{display:block;min-width:0;border:1px solid color-mix(in srgb,var(--status-color) 35%,#233b4e);border-top:2px solid var(--status-color);border-radius:5px;padding:13px 15px 0;text-decoration:none;color:#aac7d7;background:linear-gradient(130deg,color-mix(in srgb,var(--status-color) 6%,#101f2e),#101f2e);transition:border-color .15s}.monitor-device:hover{border-color:var(--status-color)}.monitor-device-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.monitor-device-top>code{font:18px Bahnschrift,Consolas,monospace;color:var(--status-color)}.monitor-device h3{margin:8px 0 5px;font-size:12px;font-weight:500;color:#c6d9e4}.monitor-device-area{font-size:9px;color:#7295ad;margin:0}.monitor-device-metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 11px}.monitor-device-metrics>div{min-width:0}.monitor-device-metrics>div>span{font-size:9px;display:block;color:#789bb2;margin-bottom:4px}.monitor-device-metrics b{display:block;font:24px Bahnschrift,Consolas,monospace;white-space:nowrap}.monitor-device-metrics b .status-number{font:inherit}.monitor-device-metrics b>small{font-size:9px;margin-left:5px;color:#87aabd}.monitor-device-metrics em{font-size:8px;font-style:normal;color:var(--status-color)}.monitor-device-metrics>div>small{font-size:8px;color:#7092a9;margin-left:7px;white-space:nowrap}.monitor-device-foot{border-top:1px solid #2b465977;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:8px;padding:9px 0;color:#759aaf}.monitor-device-foot>span:last-child{color:#9ac7d2}.monitor-sensor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.monitor-sensor{min-width:0;padding:12px 15px 0;border:1px solid #2a4559;border-left:2px solid var(--status-color);border-radius:4px;background:linear-gradient(120deg,color-mix(in srgb,var(--status-color) 4%,#101f2e),#101f2e)}.monitor-sensor-top{display:flex;align-items:center;justify-content:space-between;gap:5px}.monitor-sensor h3{font-size:11px;font-weight:500;color:#bad2df;margin:0}.monitor-sensor .monitor-state{font-size:8px}.monitor-sensor-readout{display:flex;gap:15px;align-items:center;justify-content:space-between;padding:8px 0}.monitor-sensor-readout>div:first-child{min-width:0}.monitor-sensor-readout b{font:28px Bahnschrift,Consolas,monospace;color:var(--status-color)}.monitor-sensor-readout small{color:#87aabd;font-size:10px;margin-left:7px}.monitor-sensor-readout p{margin:4px 0 0;font-size:8px;color:#7498ad;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.monitor-sensor-readout code{font:8px Consolas,monospace;margin-left:5px;color:#92b5c9}.monitor-curve{height:36px;width:35%;flex-shrink:0}.monitor-curve svg{width:100%;height:100%;overflow:visible}.monitor-curve polyline{fill:none;stroke:var(--status-color);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}.monitor-curve-base{stroke:#365263;stroke-width:1;fill:none;stroke-dasharray:3 5}.monitor-curve-empty{font-size:8px;color:#6d91a8;display:block;text-align:right;padding-top:12px}.monitor-sensor-foot{border-top:1px solid #2b455866;display:flex;justify-content:space-between;gap:10px;font-size:8px;color:#6d91a9;padding:7px 0}.monitor-sensor-foot a{color:#87b7c5;text-decoration:none}.monitor-page-note{color:#678aa1;font-size:9px;margin:15px 0 0;line-height:1.8}.monitor-page a:focus-visible{outline:2px solid #69d5e6;outline-offset:3px}
+@media(min-width:1600px){.monitor-page .p-page-heading h1{font-size:27px}.monitor-page .p-page-heading p{margin-top:8px}.monitor-page .p-page-heading{margin-bottom:15px}.monitor-page .status-legend{margin-bottom:15px}.monitor-summary{margin-bottom:20px;padding:12px 0}.monitor-device-grid{margin-bottom:20px}.monitor-sensor-grid{gap:10px}.monitor-sensor{padding-top:10px}.monitor-sensor-readout{padding:6px 0}.monitor-sensor-foot{padding:6px 0}}
+@media(max-width:1200px){.monitor-device-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-sensor-readout{gap:6px}.monitor-curve{width:29%}.monitor-sensor{padding-left:12px;padding-right:12px}.monitor-sensor-top{flex-wrap:wrap;row-gap:7px}.monitor-sensor-readout p{max-width:160px}}
+@media(max-width:700px){.monitor-page .p-page-heading{margin-bottom:16px}.monitor-connection{padding:10px 12px;gap:8px;flex-wrap:wrap;font-size:9px}.monitor-connection>span:last-child{font-size:8px}.monitor-connection b{font-size:10px;margin-left:3px}.monitor-state{font-size:9px}.monitor-summary{padding:12px 0;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:15px;margin-bottom:20px}.monitor-summary>div{padding:0 16px}.monitor-summary>div:nth-child(2){border:0}.monitor-summary b{font-size:27px}.monitor-summary>div>span{font-size:9px}.monitor-section-heading h2{font-size:12px}.monitor-section-heading>a{font-size:8px}.monitor-device-grid{gap:9px;margin-bottom:23px}.monitor-device{padding:11px 10px 0}.monitor-device-top{gap:4px}.monitor-device-top>code{font-size:16px}.monitor-device h3{font-size:10px}.monitor-device-area{font-size:8px}.monitor-device-metrics{gap:6px}.monitor-device-metrics b{font-size:22px}.monitor-device-metrics b>small{font-size:7px;margin-left:3px}.monitor-device-metrics>div>small{display:block;margin:4px 0 0;font-size:7px}.monitor-device-foot{font-size:7px;flex-wrap:wrap}.monitor-sensor-grid{grid-template-columns:1fr;gap:10px}.monitor-sensor{padding:13px 14px 0}.monitor-sensor h3{font-size:12px}.monitor-sensor-top{flex-wrap:nowrap}.monitor-sensor-readout{padding:10px 0}.monitor-sensor-readout b{font-size:30px}.monitor-sensor-readout p{font-size:9px;max-width:none}.monitor-curve{width:36%;height:40px}.monitor-sensor-foot{font-size:9px;padding:9px 0}.monitor-page-note{font-size:9px}.p-sidebar .p-nav-item>span{font-size:7px}.p-sidebar .p-nav-item{padding-left:4px;padding-right:4px}}
+
+/* 真实 RS‑485 温湿度变送器：监控页湿度卡升级为实时温湿度卡 */
+@media (min-width: 701px) {
+  .monitor-page .monitor-sensor[data-rs485-live] { border-left-color: #64cbd1; }
+  .monitor-page .monitor-sensor[data-rs485-live] b[data-monitor-value] { color: #70ded6; }
+  .monitor-page .monitor-sensor[data-rs485-live] .monitor-sensor-top .monitor-state { color: #70ded6; }
+  .monitor-page .monitor-rs485-live { padding: 2px 0; font-size: 10px; color: #7d9db2; }
+  .monitor-page .monitor-rs485-live b { color: #67d6ce; font: 11px Bahnschrift, Consolas, monospace; font-weight: 500; }
+  .monitor-page .monitor-rs485-curve-empty { color: #5f7c8d; font-size: 9px; }
+  .monitor-page .monitor-sensor[data-rs485-online="false"] b[data-monitor-value] { color: #5f7c8d; }
+  .monitor-page .monitor-sensor[data-rs485-online="false"] .monitor-sensor-top .monitor-state { color: #5f7c8d; }
+}
+
+@media (min-width: 701px) {
+  .monitor-equipment-environment {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(105px, 1fr);
+    align-items: end;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px solid #2a485d;
+  }
+  .monitor-environment-source {
+    text-align: right;
+  }
+  .monitor-equipment-environment span,
+  .monitor-equipment-environment small {
+    display: block;
+    color: #87a6bb;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .monitor-equipment-environment small {
+    margin-top: 2px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .monitor-equipment-environment strong {
+    display: block;
+    margin-top: 2px;
+    color: #a1b9ca;
+    font: 600 18px/1.2 Bahnschrift, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .monitor-equipment-environment[data-online="true"] strong {
+    color: #69d5e6;
+  }
+}

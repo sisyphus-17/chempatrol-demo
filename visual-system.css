@@ -1,0 +1,150 @@
+/* One industrial identity; each workspace keeps its own composition. */
+:root{--surface-deep:#07121d;--surface-raised:#102332;--line-soft:#294454;--ink-bright:#e5f2f6;--ink-secondary:#9ab6c5;--focus-blue:#73dce7}
+body{background:radial-gradient(ellipse at 70% 0,#12314866,transparent 55%),var(--surface-deep)}
+#platform{color:var(--ink-bright);background:var(--surface-deep)}
+#platform .p-body{background:radial-gradient(ellipse at 85% 0,#17394c44,transparent 60%),#08131f}
+#platform .p-sidebar{background:linear-gradient(165deg,#102b3a,#091622 70%);border-right:1px solid #28404f}
+#platform .p-brand{padding-top:9px;padding-bottom:30px}
+#platform .p-brand-logo{background:#1c526344;border:1px solid #4ab2c566;border-radius:12px;width:43px;height:46px}
+#platform .p-brand b{font-weight:700;letter-spacing:1px}
+#platform .p-nav-item{border-radius:8px;letter-spacing:.3px;margin-bottom:9px}
+#platform .p-nav-item.active{color:#c7fbff;background:linear-gradient(100deg,#1c5365,#173442);border-color:#43869b;box-shadow:0 8px 22px #030c1544}
+#platform .p-nav-item.active:before{background:#84e7ee;border-radius:3px;left:-1px;top:12px;bottom:12px;width:3px}
+#platform .p-topbar{background:#0b1925bb;border-color:#233b4a}
+#platform .p-section-nav{background:#0a1823;gap:25px;border-color:#243d4d}
+#platform .p-section-nav a{color:#94acbb;padding-inline:5px}
+#platform .p-section-nav a.active{color:#b3f1f4;border-color:#81dce3}
+#platform .p-page-heading h1{font-weight:650;letter-spacing:.4px;color:#edf7fa}
+#platform .p-page-heading p{color:#8daaba}
+#platform .p-eyebrow{color:#6aabbd;font-size:10px;letter-spacing:2px}
+#platform .p-button{border-radius:5px;border-color:#355668;background:#142c3b;color:#c2dce7;transition:background .18s,border-color .18s,transform .18s}
+#platform .p-button:hover:not(:disabled){background:#21485b;border-color:#70becb;transform:translateY(-1px)}
+#platform .p-button.primary{background:linear-gradient(110deg,#2e7885,#275b76);border-color:#579eaa;color:#e6ffff}
+#platform .p-box{border-color:#294252;background:linear-gradient(155deg,#102331ee,#0c1c28);border-radius:8px}
+#platform .p-box-heading h2{font-weight:600;color:#d4e7ee}
+#platform .p-content>.status-legend{padding:5px 0;border:0;background:none;opacity:.85}
+#platform .p-stat{border-color:#2c4657;background:linear-gradient(140deg,#173344,#102331);border-radius:7px}
+#platform input:focus-visible,#platform select:focus-visible,#platform textarea:focus-visible{outline:2px solid #6bcdd7;outline-offset:2px}
+#platform .p-table thead th{background:#172f40;color:#a4c1ce}
+#platform .p-table tbody tr:hover{background:#244b5c33}
+#platform .p-table td{border-color:#29425199}
+#platform .p-footer{border-color:#203848;color:#6e91a5}
+/* Asset register: a directory masthead and a strong geographical index. */
+#platform[data-page=devices] .p-page-heading{border-bottom:1px solid #2a4554;padding-bottom:12px}
+#platform[data-page=devices] .p-stats{gap:0;border:1px solid #315364;border-radius:8px;background:linear-gradient(105deg,#193b4b,#0d2230);overflow:hidden}
+#platform[data-page=devices] .p-stat{background:none;border:0;border-radius:0;border-right:1px solid #31536488;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:12px 20px;min-width:0}
+#platform[data-page=devices] .p-stat:last-child{border-right:0}
+#platform[data-page=devices] .p-stat:after{display:none}
+#platform[data-page=devices] .p-stat>b{grid-row:1/3;grid-column:2;font-size:39px;color:#b3e8ee;line-height:1.2}
+#platform[data-page=devices] .p-stat>span{color:#d3e6ee;font-weight:600}
+#platform[data-page=devices] .p-stat p{font-size:11px;margin:0;color:#87a9b9;line-height:1.5}
+#platform[data-page=devices] .p-inventory{border-radius:8px;overflow:hidden;border-color:#2c4a5b}
+#platform[data-page=devices] .p-area-tree{background:linear-gradient(180deg,#142e3e,#0c1e2c);border-color:#355265}
+#platform[data-page=devices] .viz-area-heading{padding-bottom:12px;border-bottom:1px solid #365769}
+#platform[data-page=devices] .viz-area-row{padding-block:10px}
+#platform[data-page=devices] .p-device-symbol.small{border-radius:8px;background:#21435655;border-color:#315d70}
+#platform[data-page=devices] .p-asset-name b{font-weight:600}
+.asset-category-strip{display:flex;gap:7px;padding:0 0 12px;flex:none;overflow:auto;scrollbar-width:thin}
+.asset-category-strip button{display:flex;align-items:center;gap:10px;flex:none;background:#122c3a;border:1px solid #304e60;border-radius:5px;padding:8px 11px;font-size:12px;color:#9cbcca}
+.asset-category-strip button b{font:15px Bahnschrift,Consolas,monospace;color:#a8d5e3}
+.asset-category-strip button[aria-pressed=true]{background:#285565;border-color:#69bdc8;color:#e2fafb}
+/* Alarm review: queue / evidence / response, with the action rail always present. */
+#platform[data-page=alarms] .p-page-heading h1{color:#f1e9df}
+#platform[data-page=alarms] .viz-alarm-charts{grid-template-columns:1fr 1fr .92fr;gap:11px}
+#platform[data-page=alarms] .viz-chart-card{border:0;border-bottom:1px solid #385061;background:#11263488;border-radius:5px;padding:10px 14px}
+#platform[data-page=alarms] .viz-chart-heading{margin-bottom:6px}
+#platform[data-page=alarms] .viz-donut{width:74px;height:74px}
+#platform[data-page=alarms] .viz-donut-legend{display:grid;grid-template-columns:1fr 1fr;max-width:240px;gap:2px 8px}
+#platform[data-page=alarms] .viz-state-bars{grid-template-columns:1fr;gap:1px}
+#platform[data-page=alarms] .viz-area-ranking{grid-template-columns:1fr 1fr;gap:3px 12px}
+#platform[data-page=alarms] .viz-area-ranking>button>span{width:60px}
+#platform[data-page=alarms] .viz-chart-caption{margin-top:3px}
+#platform[data-page=alarms] .p-queue-item{border-left:3px solid color-mix(in srgb,var(--status-color) 55%,#243b4c);border-top-color:#2a4354;padding-left:13px}
+#platform[data-page=alarms] .p-queue-item.selected{background:linear-gradient(90deg,color-mix(in srgb,var(--status-color) 13%,#142837),#11212e)}
+#platform[data-page=alarms] .p-review-heading{background:linear-gradient(110deg,color-mix(in srgb,var(--status-color) 12%,#102331),#0c1d29)}
+.response-rail{background:#0a1b27;border-left:1px solid #304b5d;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.response-rail-title{margin:0;padding:15px 16px;color:#bedde4;font-size:15px;font-weight:600;border-bottom:1px solid #2b4556;flex:none}
+.response-rail .p-review-controls{background:none;border:0;padding:0 15px 12px;flex:none}
+.response-rail .p-review-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.response-rail .p-review-actions .p-button{font-size:13px;text-align:left;justify-content:flex-start;padding:10px 12px}
+.response-rail .p-review-secondary{border-top:1px solid #304b5d;margin:0;padding:0 15px;min-height:0;overflow:auto;flex:1}
+.response-rail .p-review-secondary h3{font-size:14px;color:#b6d1de;line-height:1.7}
+.response-rail .p-review-secondary p{font-size:12px;line-height:1.7;color:#87a9bb}
+.alarm-reading-evidence{padding:17px;background:#19344277;border:1px solid #345469;border-radius:6px;margin:15px 0 20px}
+.alarm-reading-evidence>span{font-size:12px;color:#8eb0c1}.alarm-reading-evidence>b{display:block;font:38px Bahnschrift,Consolas,monospace;color:var(--status-color,#a4d8e8);margin:7px 0}.alarm-reading-evidence>small{font-size:12px;color:#8cabbc}.alarm-reading-evidence .viz-scale{margin-top:13px}
+.alarm-cutaway-link{margin-top:9px;display:inline-flex!important;gap:8px;align-items:center}
+/* Maintenance: wide workflow lanes, strong column numbers, drawer-like detail. */
+#platform[data-page=workorders] .p-page-heading{border-left:3px solid #8b9fd1;padding-left:14px}
+#platform[data-page=workorders] .viz-order-summary{gap:0;background:#152435;border:1px solid #3e4b69;border-radius:8px;overflow:hidden}
+#platform[data-page=workorders] .viz-order-summary .p-stat{border:0;border-radius:0;background:transparent;border-right:1px solid #35465c;padding:10px 18px}
+#platform[data-page=workorders] .viz-order-summary .p-stat:after{display:none}
+#platform[data-page=workorders] .viz-order-summary .p-stat>b{font-size:35px;margin:3px 0}
+#platform[data-page=workorders] .viz-order-share{height:2px}
+#platform[data-page=workorders] .viz-order-board{gap:15px;padding:0 15px 15px}
+#platform[data-page=workorders] .viz-order-column{border:0;border-top:3px solid var(--status-color);border-radius:5px;background:#14263899}
+#platform[data-page=workorders] .viz-order-column>header{padding:16px 13px;font-size:15px;background:#1c344866}
+#platform[data-page=workorders] .viz-order-column>header>b{font-size:26px}
+#platform[data-page=workorders] .viz-order-card{border-color:#3b5367;background:linear-gradient(140deg,#243e50,#172c3d);border-radius:6px;padding:15px 13px;box-shadow:0 7px 16px #040e1733}
+#platform[data-page=workorders] .viz-order-card>b{font-size:15px;color:#e0e9f1}
+#platform[data-page=workorders] .p-selected-order{border-color:#536483;box-shadow:-10px 0 30px #030a1533}
+#platform[data-page=workorders] .p-selected-order>.p-box-heading{background:#24334c66;margin:0;padding:0 16px}
+#platform[data-page=device] .p-asset-hero{border-radius:8px;background:linear-gradient(105deg,#18374488,#0e223000);border:0;border-left:3px solid var(--status-color);padding:12px 18px}
+#platform[data-page=device] .p-asset-identity h1{font-weight:600}
+#platform[data-page=device] .p-detail-tabs a.active{background:#1d465344;color:#b4eef0;padding-inline:12px;border-radius:5px 5px 0 0}
+/* The overview owns the spatial stage. Small screens retain the proven fit layout. */
+.cockpit.overview-screen{background:radial-gradient(ellipse at 52% 40%,#12364b44,transparent 65%),#070f19}
+.cockpit.overview-screen .topbar{border-color:#315365}.cockpit.overview-screen .title h1{font-weight:600;letter-spacing:3px}
+.cockpit.overview-screen .panel{background:linear-gradient(135deg,#122737ed,#0b1b29ed);border-color:#284654;border-radius:5px}
+.cockpit.overview-screen .panel-heading h2{font-weight:600;color:#c7e0e9}
+.cockpit.overview-screen .kpi{border:0;border-bottom:1px solid #345362;border-top:2px solid var(--accent,#6cd8e3);background:linear-gradient(105deg,#173344,#0d202f);border-radius:5px}
+.cockpit.overview-screen .kpi-icon{background:none;border:0;width:28px;height:34px;border-radius:0;opacity:.7}
+.cockpit.overview-screen .twin-panel{border-color:#3b7186;border-radius:8px;background:radial-gradient(ellipse at 48% 50%,#1b4055,#0a1b29 72%);box-shadow:inset 0 0 100px #06101b55}
+.cockpit.overview-screen .scene-heading h2{font-weight:600;color:#d0e9f0}
+.cockpit.overview-screen .scene-vignette{background:linear-gradient(180deg,#09172477,transparent 22%,transparent 75%,#0a1828 98%),linear-gradient(90deg,#09172433,transparent 12%,transparent 88%,#09172433)}
+.cockpit.overview-screen .scene-bottom{background:linear-gradient(0deg,#081621dd,transparent)}
+.cockpit.overview-screen .view-tabs button.active{background:#28556caa;border-color:#76cad4;color:#d6fbff}
+.cockpit.overview-screen .alarm-row{border-radius:4px}.cockpit.overview-screen .alarm-panel{border-top-color:#ba7e70}
+@media(min-width:1000px){
+ #platform[data-page=alarms] .p-alarm-layout{grid-template-columns:265px minmax(0,1fr);gap:13px}
+ #platform[data-page=alarms] #p-alarm-detail{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
+ #platform[data-page=alarms] #p-alarm-detail>.p-review-heading,#platform[data-page=alarms] #p-alarm-detail>.p-workflow-strip,#platform[data-page=alarms] #p-alarm-detail>.p-local-note{grid-column:1/-1}
+ #platform[data-page=alarms] #p-alarm-detail>.p-review-content{grid-column:1;grid-row:3;overflow:auto}
+ #platform[data-page=alarms] #p-alarm-detail>.response-rail{grid-column:2;grid-row:3}
+ #platform[data-page=alarms] .p-review-heading h2{font-size:23px}
+}
+@media(min-width:1600px){.cockpit.overview-screen .main-grid{grid-template-columns:minmax(280px,.8fr) minmax(0,2.8fr) minmax(300px,.85fr);gap:12px}}
+@media(min-width:1000px) and (max-width:1500px){
+ #platform[data-page=alarms] .p-alarm-layout{grid-template-columns:230px minmax(0,1fr)}
+ #platform[data-page=alarms] #p-alarm-detail{grid-template-columns:minmax(0,1fr) 210px}
+ #platform[data-page=alarms] .viz-chart-heading h2{font-size:13px}
+ #platform[data-page=alarms] .viz-donut{width:58px;height:58px}
+ #platform[data-page=alarms] .viz-donut-legend{gap:0;grid-template-columns:1fr 1fr}
+ #platform[data-page=alarms] .viz-donut-legend button{font-size:11px;gap:5px;padding:2px}
+ #platform[data-page=alarms] .viz-area-ranking{grid-template-columns:1fr}
+ #platform[data-page=alarms] .viz-chart-card:last-child .viz-area-ranking>button:nth-child(n+4){display:none}
+ #platform[data-page=alarms] .viz-chart-caption{display:none}
+ #platform[data-page=alarms] .p-review-heading h2{font-size:19px}
+ .response-rail .p-review-actions .p-button{font-size:12px;padding:8px}
+ #platform[data-page=devices] .p-stat{padding:10px 13px;gap:2px 6px}
+ #platform[data-page=devices] .p-stat>b{font-size:30px}
+ #platform[data-page=devices] .p-stat>span{font-size:13px}
+ #platform[data-page=devices] .p-stat p{font-size:10px}
+}
+@media(max-width:999px){
+ #platform .p-brand{padding:0 5px}.response-rail{border-left:0;border-top:1px solid #304b5d;overflow:visible}
+ .response-rail .p-review-secondary{overflow:visible}.response-rail .p-review-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #platform[data-page=alarms] .viz-alarm-charts{grid-template-columns:1fr 1fr}
+ #platform[data-page=alarms] .viz-chart-card:last-child{grid-column:1/-1}
+ #platform[data-page=devices] .p-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #platform[data-page=devices] .p-stat{border-bottom:1px solid #31536488;padding:13px 14px}
+ #platform[data-page=devices] .p-stat p{font-size:11px}#platform[data-page=devices] .p-stat>b{font-size:30px}
+}
+@media(max-width:700px){
+ #platform .p-brand-logo{width:28px;height:30px;border:0;background:none}
+ #platform .p-nav-item{margin:0;border-radius:0}
+ #platform[data-page=alarms] .viz-alarm-charts{grid-template-columns:1fr}
+ #platform[data-page=alarms] .viz-chart-card:last-child{grid-column:auto}
+ #platform[data-page=alarms] .viz-donut{width:85px;height:85px}
+ #platform[data-page=workorders] .viz-order-summary .p-stat{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){#platform .p-button{transition:none}#platform .p-button:hover{transform:none}}

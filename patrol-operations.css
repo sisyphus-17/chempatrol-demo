@@ -1,0 +1,39 @@
+#view-patrol .patrol-layout{grid-template-areas:"camera control" "map control";grid-template-rows:auto 1fr}
+#view-patrol .patrol-layout:has(.camera-dock[open]){grid-template-areas:"map camera control";grid-template-columns:minmax(220px,1fr) minmax(320px,1.15fr) minmax(215px,.67fr);grid-template-rows:auto}
+.patrol-map{grid-area:map}.patrol-side{grid-area:control;position:sticky;top:0}
+.camera-dock{grid-area:camera;background:#102734;border:1px solid #34505b;border-radius:8px;min-width:0;overflow:auto;max-height:calc(100dvh - 178px);scrollbar-width:thin}
+.camera-dock>summary,.capture-rules>summary{cursor:pointer;font-weight:600;padding:9px 13px;color:#c9f3ef}.camera-dock>summary:focus-visible{outline:2px solid #77dadd;outline-offset:-3px}
+#view-live[hidden],#view-records[hidden],#view-patrol[hidden],[hidden].research-badge{display:none!important}
+.camera-dock #view-live:not([hidden]),:host #view-live:not([hidden]){padding:0 10px 8px;display:flex!important;flex-direction:column;gap:7px;height:auto;min-height:0;max-height:none;overflow:visible}
+#view-live .connection-bar,#view-live .live-workspace,#view-live .insight-column,#view-live .settings-body,#view-live .telemetry-panel{max-height:none;height:auto;overflow:visible}
+#view-live .live-workspace{display:flex;flex-direction:column;gap:8px}#view-live .insight-column{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;width:100%}
+#view-live .monitor{order:0;width:100%;height:auto;display:block}#view-live .capture-panel{order:-1}
+#view-live .connection-bar{order:1}#view-live .live-workspace{order:0}#view-live .camera-takeover{order:2}#view-live .camera-assignment{order:-2}
+#view-live .panel-head{padding:8px 10px;gap:5px;flex-wrap:wrap}#view-live .monitor-head h2{font-size:15px}
+#view-live .viewport{height:auto;min-height:105px;max-height:260px;aspect-ratio:16/9}#view-live .yolo-view{height:auto;min-height:0;display:block}
+#view-live .settings{margin:0}#view-live .settings>summary{min-height:38px}#view-live .settings-body,#view-live #connect-form{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#view-live input,#view-live select{max-width:100%}#view-live .detection-toggle{font-size:12px;margin:0 auto}#view-live .capture-panel .capture-meta{flex-wrap:wrap}
+#view-live .camera-takeover{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#b6cad1;font-size:12px}#view-live .camera-assignment{margin:3px 0;color:#c0dfdf;overflow-wrap:anywhere;font-size:13px}#view-live .connection-progress,#view-live .connection-error{order:-1}
+#view-live .connection-bar:has(.settings[open]){order:-1}
+#view-live #apply-context[hidden],#view-live #resume[hidden],#view-live #keyboard-toggle[hidden]{display:none!important}
+.capture-rules{padding:0 10px 8px;font-size:12px}.capture-rules .anomaly-toolbar{display:block}
+#view-records:not([hidden]){display:flex;flex-direction:column;overflow:hidden;min-height:0;padding-bottom:8px}
+.ledger-totals,.ledger-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0 10px;flex:none}
+.ledger-totals span{padding:5px 11px;background:#15333f;color:#d8f1ed;border-radius:4px}
+.ledger-filters label{display:grid;gap:4px;color:var(--muted);font-size:12px}.ledger-filters input{width:160px}
+.ledger-layout{display:grid;grid-template-columns:minmax(250px,33%) minmax(0,1fr);gap:14px;align-items:stretch;flex:1;min-height:0}.ledger-detail,#ledger-list{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px;min-height:0;overflow:auto;scrollbar-width:thin}
+#ledger-list{max-height:none}#ledger-list .record-item{width:100%;text-align:left;margin:0 0 6px}.record-item[aria-pressed=true]{outline:2px solid var(--cyan);outline-offset:-2px}
+#ledger-status,#history-error{color:#f5c780}#ledger-context{color:#a4d8db}#ledger-context:empty,#ledger-status:empty,#same-frame:empty{display:none}
+#record .record-image,#anomaly-detail .record-image{max-width:760px}#record img,#anomaly-detail img{max-width:100%;height:auto}
+:host{--bg:#08151f;--panel:#102734;--line:#2a4755;--text:#edf5f7;--muted:#a9bfca;--cyan:#77dadd;--error:#ffbac0;--bulge:#fbbf24;--crack:#ff7f96;--frost:#67e8f9;--indicator:#86efac;color:var(--text);font:13px/1.45 "Microsoft YaHei UI",sans-serif}
+.map-dock-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;position:sticky;top:0;background:#112b35;z-index:4}
+:host button{min-height:28px}:host #view-live .monitor-head{position:static}:host #view-live .viewport{min-height:110px}
+
+#view-live #apply-context{order:-1;align-self:flex-start}#view-live #apply-context[hidden]{display:none}
+
+#view-live .connection-bar,#view-live .connection-bar:has(.settings[open]){order:-1;flex:0 0 auto;min-height:0}
+#view-live .settings[open]{height:auto;max-height:none;position:static;overflow:visible}
+#view-live .settings-body #connect-form .buttons{position:static}
+#view-live .camera-takeover{order:0}#view-live .live-workspace{order:1}
+#view-live .camera-takeover:has(#keyboard-toggle[hidden]){display:none}
+#view-live #keyboard-toggle{min-height:32px;padding:3px 9px}

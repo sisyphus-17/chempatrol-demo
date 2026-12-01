@@ -1,0 +1,20 @@
+.rs485-live-panel{margin:18px 0 22px;padding:18px 22px;border:1px solid #365366;border-radius:7px;background:linear-gradient(120deg,#122a35,#101e2d);min-width:0;color:#c5dce6}
+.rs485-live-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:15px}
+.rs485-live-heading h2{font-size:17px;margin:0}.rs485-live-heading span,.rs485-live-note{font-size:12px;color:#8daebf}
+.rs485-live-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media (max-width:1500px){.rs485-live-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rs485-live-card[data-rs485-kind="alarm"] [data-curve]{display:none}
+.rs485-live-card[data-rs485-kind="alarm"] [data-alarm]{font-size:18px}
+.rs485-live-card{min-width:0;border:1px solid #355264;border-radius:5px;padding:15px 18px;background:#0b1b28}
+.rs485-live-card header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rs485-live-card h3{margin:0;font-size:15px}.rs485-live-state{font-size:12px;color:#9badbc}.rs485-live-card[data-online="true"] .rs485-live-state{color:#86d9c8}
+.rs485-live-values{display:flex;align-items:baseline;gap:25px;margin:12px 0 8px}
+.rs485-live-values>div{display:flex;align-items:baseline;gap:7px}.rs485-live-values b{font:32px Bahnschrift,Consolas,monospace;color:#b4c5d1}
+.rs485-live-card[data-online="true"] .rs485-live-values b{color:#86d9c8}.rs485-live-values small{font-size:13px;color:#93aebf}
+.rs485-live-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;color:#8daebf;font-size:12px}.rs485-live-meta code{font-family:Consolas,monospace}
+.rs485-live-curve{height:36px;margin:10px 0;color:#78caba}.rs485-live-curve svg{width:100%;height:100%}.rs485-live-curve:empty{border-bottom:1px solid #284656}
+.rs485-live-note{margin:13px 0 0;line-height:1.6}.rs485-live-error{font-size:12px;color:#d5a2a6;margin:8px 0 0;overflow-wrap:anywhere}.rs485-live-error:empty{display:none}
+.rs485-dashboard{margin:5px 0 0;padding:7px 0 0;border-top:1px solid #335063;font-size:11px;line-height:1.5}
+.rs485-dashboard>div{display:flex;justify-content:space-between;gap:8px}.rs485-dashboard b{font-weight:500;color:#c0dbe4;font-variant-numeric:tabular-nums}.rs485-dashboard a{color:#8cd5df;text-decoration:none}
+.telemetry-panel:has(.rs485-dashboard) .dashboard-monitor-summary{padding-top:7px;padding-bottom:7px}.telemetry-panel:has(.rs485-dashboard) .dashboard-monitor-summary b{font-size:28px}
+.rs485-demo-rule{grid-column:1/-1;color:#a8c6d1;font-size:12px;line-height:1.5}.rs485-demo-rule:empty{display:none}

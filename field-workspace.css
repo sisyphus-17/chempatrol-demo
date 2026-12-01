@@ -1,0 +1,89 @@
+/* The desktop work surface reuses the live overview renderer and its camera. */
+.cockpit.overview-screen.field-open{grid-template-rows:58px 36px minmax(440px,1fr) 22px;min-height:620px;height:100dvh;box-sizing:border-box}
+.cockpit.field-open>.kpis,.cockpit.field-open>.bottom-grid,.cockpit.field-open .left-column,.cockpit.field-open .right-column>.panel,.cockpit.field-open .scene-bottom,.cockpit.field-open #spatial-selection,.cockpit.field-open .scene-browser-entry,.cockpit.field-open .model-key,.cockpit.field-open #markers,.cockpit.field-open .scene-heading :is(.scene-version,.process-map-trigger){display:none}
+.cockpit.field-open .main-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,29vw,450px);grid-template-rows:minmax(0,1fr);min-height:0}
+.cockpit.field-open .right-column{display:block;min-height:0;overflow:hidden}
+.field-panel,.field-dialog,.field-strip{color:#dfebed;background:#101f2b;border:1px solid #324955;border-radius:8px;box-sizing:border-box;font:14px/1.45 "Microsoft YaHei",sans-serif}
+.field-panel{width:100%;height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:15px 16px;scrollbar-color:#51757d transparent}
+.field-panel-head{background:linear-gradient(100deg,#1d3a44,#182c39);border-bottom:1px solid #48646c;margin:-15px -16px 0;padding:18px 16px 14px}
+.field-panel h2,.field-dialog h2{font-size:20px;margin:3px 0;color:#f1f8f8;line-height:1.3}
+.field-panel h3,.field-dialog h3,.field-native h3{font-size:14px;margin:0 0 6px;font-weight:650}
+.field-panel small,.field-panel p,.field-dialog p,.field-log time{color:#aec2c9}
+.field-panel p,.field-dialog p{margin:5px 0}
+.field-panel-head small,.field-reading small{letter-spacing:.03em}
+.field-block{border-bottom:1px solid #324550;padding:13px 0}
+.field-heading,.field-strip-top,.field-dialog header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field-heading>span{color:#84d3c8;font-size:12px}
+.field-actions,.field-filters,.field-steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.field-actions{margin:8px 0}
+.field-panel :is(button,a),.field-dialog :is(button,a,.field-file),.field-strip button,.field-native :is(button,a),.field-return,.field-exit{border:1px solid #47606d;border-radius:4px;background:#193340;color:#dceff0;padding:5px 9px;font:inherit;line-height:1.4;text-decoration:none;cursor:pointer}
+.field-panel :is(a,button):hover,.field-strip button:hover,.field-actions button:hover,.field-steps [aria-current=step],.field-filters [aria-pressed=true],.field-file:hover{background:#24505a;color:#d7fff5;border-color:#82b6b5}
+.field-panel :disabled,.field-strip :disabled,.field-dialog :disabled{cursor:default;opacity:.45}
+.field-panel :focus-visible,.field-strip :focus-visible,.field-dialog :focus-visible,.field-exit:focus-visible{outline:2px solid #8fe8e2;outline-offset:2px}
+.field-exit{position:absolute;z-index:12;top:12px;right:14px;font-size:13px}
+.field-return{position:fixed;right:22px;bottom:22px;z-index:31;box-shadow:0 4px 24px #07101655}
+.field-strip{position:absolute;z-index:10;left:12px;right:12px;bottom:12px;padding:9px 12px;background:#122733f5}
+.field-strip-top b{color:#acdcd6}.field-strip-top .field-actions{margin:0}.field-steps{flex-wrap:nowrap;overflow-x:auto;margin-top:7px;scrollbar-width:thin;padding-bottom:2px}.field-steps button{flex:none;font-size:13px}
+.field-links,.field-resource-list,.field-form,.field-log{display:grid;gap:6px}.field-links{margin-top:6px}
+.field-links button{display:grid;grid-template-columns:1fr auto;gap:2px 6px;text-align:left;border-left:3px solid #71c4be}
+.field-links button[data-service=supply]{border-left-color:#dcb779}.field-links button[data-service=drain]{border-left-color:#b3a3cd}
+.field-links small{grid-column:1 / 3;font-size:11px}.field-links :is(strong,span){font-size:12px}
+.field-panel .field-reading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 5px;padding:7px 0;border:none;border-bottom:1px solid #2c424e;background:transparent;border-radius:0}
+.field-reading span small,.field-reading em{display:block;color:#a9bfc8;font-size:11px;font-style:normal}
+.field-reading strong{font-variant-numeric:tabular-nums;align-self:center;font-size:16px}.field-reading strong small{font-size:11px}.field-reading em{grid-column:1 / 3}
+.field-event strong{display:block;color:#ffad99;font-size:25px;font-variant-numeric:tabular-nums}.field-event small{color:#ffc8b8}
+.field-message{color:#f2c693!important}.field-message:empty{display:none}
+.field-log ol{padding-left:17px;margin:5px 0}.field-log li{margin-bottom:5px;font-size:12px}.field-log time{font-variant-numeric:tabular-nums}
+.field-log button,.field-resource-list button{text-align:left}.field-resource-list{margin-top:8px;font-size:12px;color:#a9bec5}
+.field-origin{display:inline-block;margin-top:11px}
+.field-map-overlay{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:7}
+.field-map-overlay svg{width:100%;height:100%;position:absolute;inset:0;overflow:hidden}
+.field-map-overlay path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.field-boundary{stroke:#ff705c;fill:#fe6e5310!important;stroke-dasharray:7 5}
+.field-robot-route{stroke:#45dac3}.field-person-route{stroke:#e6c672;stroke-dasharray:3 4}
+.field-pin{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid #8bd2ca;color:#eefefe;background:#173d46eb;border-radius:4px 4px 4px 0;padding:3px 7px;font:12px/1.4 "Microsoft YaHei",sans-serif}
+.field-pin.incident{color:white;border-color:#f89885;background:#772f2be8;animation:field-alert-pulse .7s ease-in-out 3 alternate}
+@keyframes field-alert-pulse{to{box-shadow:0 0 0 7px #f0705b50}}
+@media(prefers-reduced-motion:reduce){.field-pin.incident{animation:none}}
+.field-dialog{max-width:min(610px,88vw);width:460px;max-height:85vh;overflow:auto;box-shadow:0 20px 80px #06121bab;padding:0;z-index:40}
+.field-dialog::backdrop{background:#0714219c}.field-dialog header,.field-dialog-body{padding:15px 18px}.field-dialog header{border-bottom:1px solid #36505c}.field-dialog-body img,.field-dialog-body video{max-width:100%;display:block;margin-top:10px}.field-dialog-body dl{display:grid;grid-template-columns:auto 1fr;gap:8px}
+.field-form label{display:grid;gap:3px;color:#c8d9de;font-size:13px}.field-form :is(input,select,textarea){color:#eaf2f2;background:#0c1b25;border:1px solid #4a626c;padding:7px;border-radius:4px;min-width:0;width:100%;box-sizing:border-box}
+.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-file input{position:absolute;width:1px;height:1px;opacity:0}.field-form [role=status]{color:#f1bd91}
+.field-native{margin:10px 0;padding:10px 12px;border:1px solid #35515e;border-radius:5px}.field-native a{display:inline-block;margin:3px}.field-native p{margin:2px}
+.field-alarm-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:4px}.field-alarm-line .alarm-row{min-width:0;width:100%}.field-alarm-link,.field-monitor-link{align-self:center;color:#84d0c8;white-space:nowrap;font-size:11px;text-decoration:none;position:relative;z-index:2}
+.field-alarm-link:hover,.field-monitor-link:hover{text-decoration:underline}
+.field-open #viewport[data-picking=true] canvas{cursor:crosshair}
+.field-open:has(.field-strip:not([hidden])) .plant-flow-readout{display:none}
+.field-open #spatial-selected-marker{pointer-events:none}
+.field-strip[hidden],.field-panel[hidden],.field-exit[hidden],.field-return[hidden],.field-pin[hidden],.field-native[hidden]{display:none!important}
+
+
+.field-section-jumps{display:flex;gap:5px;position:sticky;top:-15px;z-index:4;background:#101f2bf5;padding:8px 0;border-bottom:1px solid #344b55}
+.field-section-jumps button{flex:1;white-space:nowrap}
+.field-compare{margin:8px 0;color:#d0e4e5}.field-compare summary{cursor:pointer}.field-curves>div,.field-curves footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:12px}.field-curves>div{padding-top:6px}.field-curves small,.field-curves time{color:#afc3c8;font-variant-numeric:tabular-nums}.field-curves svg{width:100%;height:34px;background:#132631}
+.field-flash{animation:field-region-flash .7s ease-in-out 3 alternate}
+@keyframes field-region-flash{to{fill:#fa613d55;stroke:#ffb09d;stroke-width:4}}
+@media(prefers-reduced-motion:reduce){.field-flash{animation:none}}
+
+.field-reading[data-tone=danger] strong{color:#ffab93}.field-reading[data-tone=warning] strong{color:#edc684}.field-pin.measurement{border-color:#8fd5eb;background:#214458}.field-open #viewport[data-picking=surface] canvas{cursor:crosshair}
+
+.cockpit.field-open:has(.field-strip:not([hidden])) #spatial-selected-marker{display:none!important}
+.process-explanation dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:10px 0}
+.process-explanation dt{color:#98b3bf}.process-explanation dd{margin:0;color:#e3efef}
+.trace-view-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:10px}
+.trace-view-tools button,.trace-view-tools label{font-size:12px}.trace-view-tools label{display:flex;align-items:center;gap:4px;margin-left:auto;cursor:pointer;color:#b3cbce}
+.trace-view-tools input{accent-color:#67cbbd}
+.trace-view-tools button[aria-pressed=true],.field-links button[aria-pressed=true]{border-color:#76c8bb;background:#214640;color:#e7fff7}
+.field-links .process-connection{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.process-connection button:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.process-connection button strong{font:12px/1.5 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.process-connection button:last-child{display:block;align-self:stretch;border-left-width:1px;font-size:12px;white-space:nowrap}
+.process-connection[data-service=supply] button:first-child,.field-steps [data-branch]{border-left:3px solid #d9b474}
+.process-connection[data-service=drain] button:first-child,.field-steps [data-step="BD-TK-102"]{border-left:3px solid #aaa0c9}
+.field-panel .process-extra-ports{font-size:12px;margin-top:9px;color:#9ab4be}
+.field-pin.process-port{padding:2px 5px;border-color:#7abab2;color:#def6ed;font-size:11px;white-space:nowrap}
+
+.field-map-overlay .process-flow-path{stroke:#77d9c8;stroke-width:2.5;opacity:.86}
+.field-map-overlay .process-flow-path.supply{stroke:#e3b56d}
+.field-map-overlay .process-flow-path.drain{stroke:#bcaed4;stroke-dasharray:5 4}
+.field-map-overlay .process-flow-path.utility{stroke:#a6c1cb}
