@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"><script src="../demo-runtime.js"></script><link rel="stylesheet" href="../demo.css"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"><script src="../demo-runtime.js"></script><link rel="stylesheet" href="../demo.css"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>化巡智控 · 三维浏览</title>
 <script>
 (() => {
@@ -83,5 +83,5 @@ body[data-equipment-stage]:not([data-sample=bd]) nav button{display:none!importa
 <button id="device-play" aria-pressed="true">暂停工况演示</button><p class="device-data-note">实时运行数据 · 未接入</p><dl id="device-readings"></dl><p class="device-small">内部结构按设备类型示意，需设备资料核定。动画不代表当前实厂工况。</p></div>
 <button id="device-next">切换设备近景 →</button></aside>
 <div id="loading">正在加载大型厂区模型<div id="progress">0%</div><div class="note">首次加载后即可旋转、缩放和查看装置。</div></div>
-<script type="module" src="./browser.js"></script><script type="module" src="../platform-fullscreen.js"></script></body></html>
+<script type="module" src="./browser.js?v=public-render-1"></script><script type="module" src="../platform-fullscreen.js"></script></body></html>
 

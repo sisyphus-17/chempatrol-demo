@@ -4895,7 +4895,7 @@ if (outdoorOpening) {
 park.syncLighting(isParkExterior());
 await atmosphere.warmPrograms({...warmScene, outdoor: outsideView()});
 let B=se?.site_dimensions_m||[720,480];t.textContent=`${B[0]} \xD7 ${B[1]} m \xB7 2 \u6761\u76D1\u6D4B\u4EA7\u7EBF \xB7 ${Pe.tags.length} \u4E2A\u8BBE\u5907\u6807\u8BC6`,Pe.source="V7.1",Pe.sharedGeometry=!!e,Ip({api:window.__campusV2,metadata:se,platformHost:e,finishGrowth:()=>growth?.finish(),replayGrowth:()=>startGrowth(true),disposePark:()=>{graphics?.dispose();growth?.finish();growthMaterials.dispose();park?.dispose();campusInstances?.dispose();survey?.dispose();atmosphere?.dispose();sampleProbeResource?.dispose();}});
-await startGrowth()?.ready;
+// The public viewer opens on the complete model; the View Tools menu can replay construction.
 openingModel=false;Pe.ready=true;drawCampus(performance.now());
 document.querySelector("#interior-select").disabled=false;n.hidden=true;Ge=true},Te=j=>{Pe.errors.push(String(j)),n.textContent="\u6A21\u578B\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u5237\u65B0\u91CD\u8BD5\u3002"};async function le(){if(e)try{let L=await e.model();if(!L)throw Error("\u5382\u533A\u6A21\u578B\u672A\u80FD\u52A0\u8F7D");let ne=Sb(L);await Se({scene:ne});return}catch(L){Te(L);return}const campusDecoder = new Fu().setDecoderPath("../assets/draco/");
   new Du().setDRACOLoader(campusDecoder).setMeshoptDecoder(kb).load("../assets/campus-v7.1.glb",
