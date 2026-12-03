@@ -262,8 +262,7 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
 
   const hidden = [], changed = [], originals = [];
   let finished = false, paused = false, dirty = true, previousTime = null, drawn = 0;
-  // Open on established roads and the first structural elements. Manual replay starts at the survey bed.
-  let elapsed = overview && !manual ? duration * .18 : 0;
+  let elapsed = 0;
   const survey = !equipment && ["campus","plan"].includes(view) ? surveySurface(three, root, metadata) : null;
   if (survey) scene.add(survey);
   const effects = overview ? createAssemblyEffects(three,scene,root,groups,metadata.connections || [],renderer.domElement) : null;
@@ -302,8 +301,12 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
   // and standalone opens follow the same sequence from the first visible draw.
   function progress(now) {
     if (paused) return elapsed / duration;
+    if (document.hidden) {
+      previousTime = null;
+      return elapsed / duration;
+    }
     if (previousTime === null) {
-      if (document.hidden || window.frameElement?.parentElement?.querySelector(".model-browser-loading")) return elapsed / duration;
+      if (window.frameElement?.parentElement?.querySelector(".model-browser-loading") || document.querySelector("#loading:not([hidden])")) return elapsed / duration;
       previousTime = now;
     }
     // A first-use shader compilation should not swallow a whole build phase.

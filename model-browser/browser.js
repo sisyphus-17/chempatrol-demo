@@ -6,7 +6,7 @@ import {buildInternals, clippedEquipmentMaterial} from "../equipment-internals.j
 import {createCampusSurvey} from "../campus-survey.js";
 import {createPlantAtmosphere} from "../plant-atmosphere.js?v=public-night-2";
 import {createParkEntry} from "./park-entry.js";
-import {createModelGrowth,createGrowthMaterialCache} from "./growth.js?v=opening-1";
+import {createModelGrowth,createGrowthMaterialCache} from "./growth.js?v=opening-2";
 import {createDirectory, inspectionViews} from "./directory.js";
 import {campusPose, createEquipmentLabel, fittedDistance, inspectionContext, inspectionGeometry, rememberInspectionView} from "./framing.js";
 import {mountWorkspace} from "./workspace.js";
