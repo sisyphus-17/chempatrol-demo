@@ -4,7 +4,7 @@ import { mix, solarAt, smooth, weatherAt, weatherLabel } from "./plant-weather.j
 import {sectionBackdrop} from "./equipment-process.js";
 import {lightingPlan} from "./industrial-night-layout.js";
 import {createNightFixtures} from "./industrial-night-fixtures.js";
-import {createWorkLighting} from "./industrial-work-light.js";
+import {createWorkLighting} from "./industrial-work-light.js?v=public-night-2";
 import {createGrowthPrograms} from "./model-browser/growth-programs.js";
 
 const clear = { cloud: 0, fog: 0, rain: 0, snow: 0, wind: 0, windX: 0 };
@@ -183,7 +183,10 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
   statusAfter?.after(label);
   let host=window;
   try { if (window.top.location.origin===location.origin) host=window.top; } catch {}
-  const readPreview=()=>new URL(host.location.href).searchParams.get("lighting")==="night";
+  const readPreview = () => {
+    const mode = new URL(host.location.href).searchParams.get("lighting");
+    return mode === null || mode === "night";
+  };
   let preview=readPreview();
   function pickLighting() {
     if (!realtimeSun) return;
@@ -209,7 +212,7 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
   previewButton.addEventListener("click",event=>{
     event.stopPropagation();
     const url=new URL(host.location.href);
-    if(preview)url.searchParams.delete("lighting");else url.searchParams.set("lighting","night");
+    url.searchParams.set("lighting", preview ? "live" : "night");
     host.history.replaceState(host.history.state,"",url);
     host.dispatchEvent(new Event("plant-night-preview-change"));
   });

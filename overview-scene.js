@@ -2,7 +2,7 @@
 import {createParkEntry} from "./model-browser/park-entry.js";
 import {overviewPixelRatio, updateOverviewDepth} from "./overview-framing.js";
 import {createCampusSurvey} from "./campus-survey.js";
-import {createPlantAtmosphere} from "./plant-atmosphere.js";
+import {createPlantAtmosphere} from "./plant-atmosphere.js?v=public-night-2";
 import {Fog, toHalfFloat} from "./assets/overview-lighting-math.js";
 
 export function createOverviewScene({three, scene, camera, controls, renderer, lighting, backdrop, getRoot, getProduction, getView}) {

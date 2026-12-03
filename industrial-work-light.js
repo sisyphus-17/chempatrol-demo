@@ -148,7 +148,7 @@ const windowLighting = `if (plantNight > .001) {
 // Separate WebGL contexts own their GPU textures, but the dashboard and its same-origin
 // viewer can reuse the same immutable shadow data throughout a tab's lifetime.
 async function readPackedLighting(asset) {
-  const response=await fetch(new URL(asset,import.meta.url),{signal:AbortSignal.timeout(12000)});
+  const response=await fetch(new URL(asset,import.meta.url),{signal:AbortSignal.timeout(60000)});
   if(!response.ok)throw Error(asset+" "+response.status);
   const bytes=await response.arrayBuffer();
   if(new Uint8Array(bytes)[0]!==31)return bytes;

@@ -4607,7 +4607,7 @@ function syncOverview() {
   if (document.hidden) return;
   if (overviewScene) { overviewScene.enter(); return; }
   if (overviewLoad) return;
-  overviewLoad=import("./overview-scene.js").then(({createOverviewScene})=>{
+  overviewLoad=import("./overview-scene.js?v=public-night-2").then(({createOverviewScene})=>{
     const currentView=()=>panel.querySelector(".view-tabs .active")?.dataset.view || "";
     overviewScene=createOverviewScene({
       three:{

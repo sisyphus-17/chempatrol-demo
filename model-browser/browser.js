@@ -4,7 +4,7 @@ import {watchGraphics} from "../graphics-recovery.js";
 import {registeredLayout, sectionProfile, sectionColors, equipmentConnections, processLineFor} from "../equipment-process.js";
 import {buildInternals, clippedEquipmentMaterial} from "../equipment-internals.js";
 import {createCampusSurvey} from "../campus-survey.js";
-import {createPlantAtmosphere} from "../plant-atmosphere.js";
+import {createPlantAtmosphere} from "../plant-atmosphere.js?v=public-night-2";
 import {createParkEntry} from "./park-entry.js";
 import {createModelGrowth,createGrowthMaterialCache} from "./growth.js";
 import {createDirectory, inspectionViews} from "./directory.js";
