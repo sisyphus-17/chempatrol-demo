@@ -261,7 +261,9 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
   addDistrict(district);
 
   const hidden = [], changed = [], originals = [];
-  let finished = false, paused = false, dirty = true, previousTime = null, elapsed = 0, drawn = 0;
+  let finished = false, paused = false, dirty = true, previousTime = null, drawn = 0;
+  // Open on established roads and the first structural elements. Manual replay starts at the survey bed.
+  let elapsed = overview && !manual ? duration * .18 : 0;
   const survey = !equipment && ["campus","plan"].includes(view) ? surveySurface(three, root, metadata) : null;
   if (survey) scene.add(survey);
   const effects = overview ? createAssemblyEffects(three,scene,root,groups,metadata.connections || [],renderer.domElement) : null;
