@@ -46,6 +46,16 @@ export function skyPixels(width, height, sun, weather, now) {
         pixels[index]     = (.0068+.018*backscatter)*(1-.48*ground);
         pixels[index + 1] = (.0115+.028*backscatter)*(1-.40*ground);
         pixels[index + 2] = (.024+.036*backscatter)*(1-.36*ground);
+        if (sun.evening) {
+          // Blue-hour light falls off rapidly above the mountain rim. Keep
+          // cloud variation fine enough to read in a telephoto view.
+          const layer = cloudNoise(dx*1.7+20,dz*2.8+3);
+          const sky = Math.exp(-Math.max(0,y)*6.5)*(1-.54*ground);
+          const glow = sky*(.88+.43*layer+.4*wisps);
+          pixels[index]     += glow*.014;
+          pixels[index + 1] += glow*.051;
+          pixels[index + 2] += glow*.153;
+        }
         if (nightFade === 0) continue;
       }
       const beam = Math.max(0, x * sx + y * sy + z * sz);

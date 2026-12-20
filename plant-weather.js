@@ -1,5 +1,5 @@
 const city = { name: "兰州", latitude: 36.05701, longitude: 103.83987, timezone: "Asia/Shanghai" };
-const cacheKey = "chempatrol:weather:lanzhou-v1";
+const cacheKey = "chempatrol:weather:lanzhou-v2";
 const refreshMs = 10 * 60_000;
 const maxAgeMs = 45 * 60_000;
 const time = new Intl.DateTimeFormat("zh-CN", { timeZone: city.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -57,7 +57,7 @@ function readWeather(payload) {
     label: weatherLabels[code] ?? "天气已更新",
     temperature: current.temperature_2m,
     cloud: clamp(current.cloud_cover / 100),
-    fog: code === 45 || code === 48 ? .85 : Number.isFinite(visibility) ? 1 - smooth(600, 6000, visibility) : 0,
+    fog: code === 45 || code === 48 ? .85 : Number.isFinite(visibility) ? (1 - smooth(300, 3500, visibility)) * .65 : 0,
     rain: rain || (current.rain ?? 0) > 0 || (current.showers ?? 0) > 0
       ? clamp(.20 + 1.1 * ((current.rain ?? 0) + (current.showers ?? 0)) + (code === 65 || code >= 95 ? .30 : 0)) : 0,
     snow: snow || (current.snowfall ?? 0) > 0 ? clamp(.28 + 2 * (current.snowfall ?? 0)) : 0,

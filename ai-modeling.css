@@ -19,10 +19,8 @@
     grid-template-rows: auto minmax(0,1fr);
     gap: 12px;
   }
-  .ai-heading { margin: 0; gap: 12px; }
-  .ai-heading h1 { margin: 0; font-size: 20px; line-height: 1.25; }
-  .ai-heading .ai-eyebrow,
-  .ai-heading p { display: none; }
+  .ai-heading { margin: 0; }
+  .ai-heading h1 { margin: 2px 0; }
   .ai-layout {
     min-height: 0;
     grid-template-columns: clamp(278px,24vw,410px) minmax(0,1fr);
@@ -56,25 +54,81 @@
   .ai-workspace .ai-process-header > :first-child { min-width: 160px; }
   .ai-result-footer .ai-tool-group { flex-wrap: wrap; }
   .ai-empty-stage .ai-wire-cube { font-size: clamp(56px,7vh,94px); }
-  .ai-preview-grid { grid-template-columns: minmax(0,1fr) clamp(156px,14vw,236px); }
-  .ai-preview-grid #ai-canvas { height: clamp(215px,33vh,460px); }
-  .ai-studio textarea { min-height: 60px; height: 68px; padding: 7px 10px; line-height: 1.5; }
-  .ai-input-panel { padding: 12px 14px; }
-  .ai-input-panel .ai-panel-title { margin-bottom: 6px; }
-  .ai-input-panel .ai-label { margin: 7px 0 4px; }
-  .ai-input-panel .ai-preset-description { min-height: 0; margin: 5px 0 0; line-height: 1.45; }
-  .ai-input-panel fieldset,
-  .ai-input-panel .ai-form-row { margin-top: 8px; }
-  .ai-input-panel .ai-preset-catalog { margin-top: 6px; }
-  .ai-input-panel .ai-preset-catalog summary { padding: 6px 10px; }
-  .ai-input-panel .ai-hint { margin: 6px 0; line-height: 1.4; }
-  .ai-input-panel .ai-generate { position: static; margin-top: 4px; min-height: 36px; }
-  .ai-inspector { padding: 10px 12px; }
-  .ai-inspector h3 { margin-bottom: 6px; }
-  .ai-inspector fieldset { margin-top: 7px; }
-  .ai-inspector legend { margin-bottom: 4px; }
-  .ai-inspector input { padding: 4px 5px !important; height: 28px; }
-  .ai-inspector .ai-button { margin-top: 6px; min-height: 28px; }
-  #platform .ai-studio select { max-width: none; height: 32px !important; min-height: 32px !important; padding: 0 8px !important; line-height: normal !important; }
-  #platform .ai-studio .ai-triple input { padding: 5px 7px !important; height: 30px; }
+  .ai-preview-grid { grid-template-columns: minmax(0,1fr) clamp(146px,13vw,236px); }
+  .ai-preview-grid #ai-canvas { height: clamp(215px,37vh,520px); }
+  .ai-studio textarea { min-height: 80px; }
+  #ai-generate-form:not(:has(#ai-cancel:not([hidden]))) .ai-generate,
+  #ai-generate-form #ai-cancel:not([hidden]) {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    box-shadow: 0 0 0 5px #101c29;
+  }
+  #platform .ai-input-panel select { max-width: none; }
+  .ai-input-panel .ai-label { margin-top: 10px; }
+}
+
+/* Desktop editing keeps the model in view while the form and parts list scroll. */
+@media (min-width:1000px) {
+  #p-content > .ai-studio { grid-template-rows:minmax(0,1fr); }
+  .ai-studio .ai-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .ai-studio .ai-layout { grid-template-columns:clamp(280px,22vw,368px) minmax(0,1fr); gap:12px; }
+  .ai-studio #ai-prompt { height:clamp(78px,10vh,119px); min-height:72px; }
+  .ai-workspace > .ai-panel-title { padding:9px 13px; gap:9px; }
+  .ai-workspace #ai-live { display:flex; flex-direction:column; min-height:0; flex:1; }
+  .ai-workspace #ai-live > * { flex-shrink:0; }
+  .ai-workspace .ai-result-footer { padding:8px 13px; }
+  .ai-workspace #ai-result-title { font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#edf6ff; }
+  .ai-workspace .ai-result-footer .ai-tool-group { flex-wrap:nowrap; }
+  .ai-workspace .ai-result-footer .ai-button { white-space:nowrap; font-size:11px; min-height:30px; }
+  .ai-workspace .ai-process-header { padding:7px 12px; }
+  .ai-workspace .ai-process-header > :first-child { min-width:0; }
+  .ai-process-header #ai-progress-label,.ai-process-header #ai-operation { display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden; }
+  .ai-workspace #ai-live:is(.ai-ready,.ai-playing) #ai-operation { display:none; }
+  .ai-workspace .ai-playback-actions { flex:0 0 auto; flex-wrap:nowrap; }
+  .ai-workspace .ai-playback-actions button { font-size:11px; white-space:nowrap; }
+  .ai-workspace #ai-live.ai-ready :is(#ai-playback,#ai-edit-now) { display:none; }
+  .ai-workspace #ai-live.ai-playing #ai-replay,.ai-workspace #ai-edit-now:disabled { display:none; }
+  .ai-studio .ai-workspace #ai-play-speed { width:119px!important; padding:0 5px!important; font-size:11px; }
+  .ai-preview-toolbar { padding:7px 12px; gap:5px; background:#0e1d29; }
+  .ai-preview-toolbar .ai-tool-group { gap:5px; flex-wrap:wrap; }
+  .ai-preview-toolbar .ai-tool-group button:not(.ai-button) { padding:6px 8px; font-size:11px; line-height:16px; }
+  .ai-preview-toolbar .ai-tool-group #ai-present { color:#c1ecff; border-color:#447b97; background:#16394d; }
+  .ai-workspace #ai-live .ai-preview-grid { display:grid; grid-template-columns:minmax(0,1fr) clamp(189px,15.2vw,243px); grid-template-rows:minmax(0,1fr); flex:1 1 0; min-height:270px; align-items:stretch; }
+  .ai-workspace .ai-preview-grid #ai-canvas { height:auto; min-height:0; align-self:stretch; overflow:hidden; }
+  .ai-preview-grid #ai-canvas canvas { display:block; position:absolute; inset:0; }
+  .ai-preview-grid .ai-inspector { padding:12px; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:#385668 transparent; }
+  .ai-inspector-title { display:flex; align-items:center; justify-content:space-between; margin:0 0 9px; }
+  .ai-inspector-title h3 { font-weight:600; margin:0; }
+  .ai-inspector-title #ai-focus { color:#94e0d7; border:0; background:none; padding:2px 0; font-size:11px; cursor:pointer; }
+  .ai-inspector-title #ai-focus:disabled { opacity:.4; cursor:default; }
+  .ai-inspector fieldset { margin-top:9px; }
+  .ai-inspector .ai-part-description:empty { display:none; }
+  #ai-cut-controls { position:absolute; z-index:3; bottom:14px; left:50%; transform:translateX(-50%); display:flex; gap:10px; align-items:center; background:#0c2130ed; padding:6px 11px; border:1px solid #45707d; border-radius:6px; color:#c0dce9; white-space:nowrap; font-size:11px; }
+  .ai-studio #ai-cut-controls #ai-depth { padding:0; height:20px; min-height:0; margin:0; width:clamp(92px,10vw,185px); cursor:ew-resize; accent-color:#76d5c5; }
+  #ai-cut-controls output { color:#8ee6d6; min-width:30px; font-variant-numeric:tabular-nums; }
+  .ai-video-hud { padding:5px 8px; top:10px; left:10px; }
+  .ai-ready .ai-video-hud, .ai-ready .ai-video-progress, .ai-ready .ai-progress-track { display:none; }
+  .ai-records { display:flex; align-items:center; border-top:1px solid #29404f; background:#0c1824; position:relative; }
+  .ai-records .ai-model-statistics { border:0; flex:1; padding:7px 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+  .ai-records details { border:0; flex:none; }
+  .ai-records details summary { padding:10px 12px; }
+  .ai-records details[open] summary { color:#a5e4d9; background:#153442; }
+  .ai-records details[open] #ai-log,.ai-records details[open] .ai-plan-body { position:absolute; bottom:100%; left:0; width:100%; max-height:30vh; overflow:auto; background:#0b1b28f7; z-index:6; border-top:1px solid #375468; box-shadow:0 -10px 25px #02122455; }
+  .ai-plan-details #ai-result-summary { display:none; }
+  .ai-records details .ai-plan-body #ai-result-summary { display:block; color:#adc2d1; margin:6px 16px; line-height:1.6; font-size:12px; }
+  .ai-studio.ai-presenting .ai-layout { grid-template-columns:minmax(0,1fr); }
+  .ai-studio.ai-presenting :is(.ai-input-panel,.ai-inspector,.ai-records,.ai-workspace>.ai-panel-title,.ai-history,[data-mode],.ai-result-footer .ai-tool-group),
+  #ai-live.ai-playing :is(.ai-inspector,.ai-history,[data-mode]) { display:none; }
+  .ai-studio.ai-presenting .ai-workspace #ai-live .ai-preview-grid, .ai-workspace #ai-live.ai-playing .ai-preview-grid { grid-template-columns:minmax(0,1fr); }
+  .ai-presenting .ai-workspace #ai-live { position:relative; }
+  .ai-presenting .ai-workspace #ai-live .ai-preview-toolbar { position:absolute; right:6px; top:2px; padding:3px; background:none; z-index:3; border:none; }
+  .ai-presenting .ai-workspace #ai-live .ai-result-footer { padding:12px 410px 12px 14px; }
+}
+@media (min-width:1000px) and (max-width:1380px) {
+  .ai-preview-toolbar .ai-tool-group { gap:3px; }
+  .ai-preview-toolbar .ai-tool-group button:not(.ai-button) { padding:5px; }
+  .ai-records .ai-model-statistics { font-size:10px; }
+  .ai-workspace .ai-result-footer .ai-button { padding-inline:7px; }
+  .ai-workspace .ai-inspector { padding:9px; }
 }

@@ -89,7 +89,7 @@ export async function buildPark(T,root,renderer,grass,checkpoint) {
     });return polygon(v,5,mat,idx)
   }
   const frontage=roadLine([[-900,123],[-505,172],[-335,196],[-230,205],[-110,205],[40,205],[200,205],[305,201],[471,177],[810,133]]);
-  const side=roadLine([[-302,199],[-302,148],[-301,41],[-305,-91],[-315,-211],[-316,-302],[-332,-426],[-410,-640]]);
+  const side=roadLine([[-302,199],[-302,148],[-301,41],[-305,-91],[-315,-211],[-316,-302],[-332,-426],[-345,-462]]);
   const back=roadLine([[-730,-270],[-512,-283],[-316,-302],[-110,-306],[96,-302],[275,-300],[533,-326],[840,-310]]);
   const busOpen=x=>x < -126 || x > -34;
   const frontGap=x=>Math.abs(x+300)>13&&(x< -23||x>27);
@@ -208,6 +208,7 @@ export async function buildPark(T,root,renderer,grass,checkpoint) {
 
   function smallTree(x,z,h){
     [x,z]=treeSite(x,z,treeRoads);
+    if(z>277 || z< -456 || (z> -190 && z<122 && Math.abs(x)>288))return;
     if(Math.hypot(x+315,z+223)<64 || (x>32 && x<177 && z> -404 && z< -374)){nearTree(x,z,h/9.3,Math.sin(x*z)>0?'Tree_004':'Tree_001');return}
     
     const y=-.44,w=h*range(.26,.40),tilt=range(-.12,.12),color=crownColors[Math.floor(random()*crownColors.length)];

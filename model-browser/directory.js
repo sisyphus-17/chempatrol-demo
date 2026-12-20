@@ -1,5 +1,7 @@
-// Close inspection views measured in the operating platform's campus model.
+import {baseViews} from "./district/base-layout.js";
+
 export const inspectionViews = {
+  ...baseViews,
   refineryDeck: { name: "精馏平台与管廊", pos: [-27, 29, -6], at: [-94, 30, -105], fov: 43, spread: 110, roof: true },
   refineryPanorama: { name: "生产装置区鸟瞰", pos: [-246, 81, -162], at: [-25, 6, -53], fov: 43, spread: 245, roof: true },
   parkGate: { name: "厂门通勤站", pos: [-115,47,252], at: [-58,4.6,173], fov: 38, spread: 108, roof: true },
@@ -13,6 +15,7 @@ export const inspectionViews = {
 };
 
 const groups = [
+  ["兰州西固 · 炼化基地", Object.keys(baseViews)],
   ["厂区总览", ["campus", "refineryPanorama", "plan", "productiontransport"]],
   ["厂区周边", ["parkGate", "parkDocks", "parkCanal", "parkCulvert"]],
   ["输送栈桥与管廊", ["conveyor", "batchconveyor", "sludgeconveyor", "conveyorground", "rackbearing", "utilitytie", "batchbearing", "servicewalk"]],
@@ -21,6 +24,11 @@ const groups = [
   ["厂前与仓储", ["logistics", "technicalexterior", "forecourt", "forecourtground"]]
 ];
 const aliases = {
+  refineryBase: "厂区扩建 总览 西固 镇海炼化 对标", litTowers: "夜景 炼化夜景 塔群 管廊",
+  towerLights: "夜景 灯光 蒸汽 循环水", recoveryDeck: "夜景 塔台 换热器",
+  litPanorama: "夜景 全厂 鸟瞰", aromaticSky: "夜景 西区 空冷平台",
+  northRail: "铁路 槽车 装卸 工业环线", rail: "南麓 铁路干线 支线 编组",
+  baseLogistics: "公路发运 光伏 仓库",
   refineryDeck: "夜景 精馏塔 操作平台 巡检照明", refineryPanorama: "夜景 全厂 灯光 装置区 总览",
   parkGate: "班车 通勤 乘客", parkDocks: "仓库 装车 卸货 叉车 货车 托盘",
   parkCanal: "仓储 水面 水渠", parkCulvert: "排水 河道 桥涵",
@@ -104,8 +112,16 @@ export function createDirectory({ api, metadata, scenes, buildings, titleOf, rob
   });
   const other = [...indexed.values()].filter(item => !collected.has(item.key));
   if (other.length) sections.push({ label: "其他场景", items: other });
-  const devices = [...api.equipment.entries.keys()].map(key =>
-    row(key, metadata.equipment_names?.[key] || key, key, "equipment"));
+  const priority = ["R-201","D-101","BD-V-101","BD-V-102","BD-V-103","SP-701","TK-301","E-201","P-101A","T-401"];
+  const deviceKeys = [...api.equipment.entries.keys()];
+  const devices = [...priority.filter(key=>api.equipment.entries.has(key)), ...deviceKeys.filter(key=>!priority.includes(key))].map(key => {
+    const kind = api.equipment.entries.get(key).layout?.kind;
+    const names = {spherical_pressure_tank:"球形储罐",fractionation_column:"分馏塔",pump:"泵组",heat_exchanger:"换热器",
+      air_cooler:"空冷器",atmospheric_tank:"立式储罐",agitated_kettle:"搅拌釜",horizontal_receiver:"卧式容器",vertical_vessel:"立式容器"};
+    const title = metadata.equipment_names?.[key];
+    const modelName = title && title !== key ? title : names[kind] || key;
+    return row(key,modelName,key,"equipment",names[kind]);
+  });
   const references = [];
   let currentMode = "", currentQuery = "", catalogPromise;
   function indexReferenceCatalog() {
@@ -130,7 +146,7 @@ export function createDirectory({ api, metadata, scenes, buildings, titleOf, rob
     else location.assign(new URL("../index.html"+route,import.meta.url));
   },true);
   const rooms = buildings.map(([key, view]) => row(key, titleOf(view), "", "building"));
-  const opened = new Set([groups[0][0]]);
+  const opened = new Set([groups[1][0]]);
   let lastSelection = "", previousButton = null;
 
   function section(label, items, selected, searchActive) {

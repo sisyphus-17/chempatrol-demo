@@ -21,8 +21,14 @@ export function clippedEquipmentMaterial(source, plane, side) {
   material.clippingPlanes = equipmentCutPlanes(source, plane);
   // Three's material clone omits shader hooks. Keep brushing, reflections and work lights
   // attached to the source, including illumination installed after a direct section entry.
-  material.onBeforeCompile = function(shader, renderer) { source.onBeforeCompile.call(this, shader, renderer); };
-  material.customProgramCacheKey = () => source.customProgramCacheKey();
+  // V7.1 bakes the readable vessel tag into the exterior paint texture.
+  const coated = source.map && source.name.endsWith(" shell coating");
+  material.onBeforeCompile = function(shader, renderer) {
+    source.onBeforeCompile.call(this, shader, renderer);
+    if (coated) shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>",
+      "#include <map_fragment>\nif (!gl_FrontFacing) diffuseColor.rgb = vec3(.43, .48, .49);");
+  };
+  material.customProgramCacheKey = () => source.customProgramCacheKey() + (coated ? "/vessel-lining" : "");
   sectionSources.set(material, source);
   return material;
 }
@@ -43,7 +49,9 @@ function liquidVolume(ctx, rings, color, name="液相", authoredSurface=false) {
     if(!authoredSurface)faces.push(top,top+j+1,top+j);
   }
   const granular = name==="散料";
-  mesh(shape(xyz, faces), material(color, granular?.86:.20, false), name+"体积");
+  // The original sphere has solid support posts that extend into the liquid.
+  const filled = ctx.spherical;
+  mesh(shape(xyz, faces), material(color, filled ? 1 : granular?.86:.29, false), name+"体积");
   const ends = new Float32Array(rings.length * 6), indices = [];
   for (let k=1; k<rings.length; k++) {
     const a=(k-1)*2;
@@ -52,7 +60,7 @@ function liquidVolume(ctx, rings, color, name="液相", authoredSurface=false) {
   const cap = new T.BufferGeometry(), coords = new T.Float32BufferAttribute(ends, 3);
   cap.setAttribute("position",coords);
   cap.setIndex(indices);
-  const face = mesh(cap, material(color, granular?.72:.31, false), name+"剖切面");
+  const face = mesh(cap, material(color, filled ? 1 : granular?.72:.38, false), name+"剖切面");
   face.frustumCulled = false;
   caps.push((nx,nz,dist) => {
     // Slabs that taper to zero width must still meet their neighbour on the plane.
@@ -234,7 +242,17 @@ export function buildInternals(T, entry, report, plane) {
   const ports={};
   for(const [id,v] of Object.entries(report.equipment_ports?.[entry.tag] || {}))
     ports[id]=point(v[0]-x,v[2],-v[1]+zPlan);
-  const ctx={T,mesh,rod,path,shape,point,material,caps};
+  const spherical=profile?.key==="spherical_pressure_tank";
+  // Each sphere footing follows its own post. Continuous foundations stay intact.
+  if (spherical) {
+    for (const surface of entry.inspectionMeshes || entry.meshes || []) {
+      for (const paint of Array.isArray(surface.material) ? surface.material : [surface.material]) {
+        if (paint.name==="V6 aged concrete plinth" && sectionSources.has(paint))
+          paint.clippingPlanes=[...paint.clippingPlanes,plane];
+      }
+    }
+  }
+  const ctx={T,mesh,rod,path,shape,point,material,caps,spherical};
   const steel=()=>material(0xb9c6c9), dark=()=>material(0x728a91);
   function build() {
     const {tag}=entry, key=profile.key, [w,d]=layout.size, [blue,gold]=sectionColors;

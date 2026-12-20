@@ -40,7 +40,7 @@ function createController() {
       cover(false);
       return;
     }
-    if (selected === url.href) return;
+    if (selected === url.href && frame?.contentWindow.location.href === url.href) return;
     selected = url.href;
     if (frame) {
       frame.contentWindow.location.replace(url.href);
@@ -61,7 +61,17 @@ function createController() {
   function restoreWorkspace() {
     const selectedUrl = history.state?.[historyKey];
     const url = selectedUrl && new URL(selectedUrl, location.href);
-    showWorkspace(url && isWorkspace(url) ? url : null);
+    if (!url || !isWorkspace(url)) {
+      showWorkspace(null);
+      return;
+    }
+    if (document.fullscreenElement) {
+      showWorkspace(url);
+    } else if (url.href !== location.href) {
+      // Reload and cross-document Back can restore the host's history entry
+      // after the browser has already ended fullscreen.
+      location.replace(url.href);
+    }
   }
 
   function navigate(url, {replace = false} = {}) {
@@ -69,6 +79,7 @@ function createController() {
     const current = new URL(location.href);
     const isRoot = workspacePath(url) === workspacePath(current) && url.search === current.search;
     if (isRoot && !frame && url.pathname === current.pathname) return false;
+    if (frame && selected === url.href && frame.contentWindow.location.href === url.href) return true;
 
     const state = {...history.state};
     delete state[historyKey];
@@ -110,7 +121,9 @@ function createController() {
   }
 
   window.addEventListener("popstate", restoreWorkspace);
+  window.addEventListener("pageshow", restoreWorkspace);
   document.addEventListener("fullscreenchange", handleFullscreenChange);
+  if (history.state?.[historyKey] && window === window.top) restoreWorkspace();
   return {
     get active() { return !!document.fullscreenElement; },
     get workspaceFrame() { return frame; },
@@ -245,6 +258,7 @@ document.addEventListener("click", event => {
   const link = event.target.closest("a[href]");
   if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
   const url = new URL(link.href, location.href);
-  if (url.pathname === location.pathname && url.origin === location.origin && url.search === location.search) return;
+  const sameDocument = url.pathname === location.pathname && url.origin === location.origin && url.search === location.search;
+  if (sameDocument && inheritedController?.workspaceFrame?.contentWindow !== window) return;
   if (controller.navigate(url)) event.preventDefault();
 });

@@ -5,13 +5,24 @@ const clock = new Intl.DateTimeFormat('zh-CN', {
 });
 const readingFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
 
+export function monitorSourceLabel(state, showInterval = false) {
+  const source = sourceNames[state.config.mode] ?? '采集';
+  if (state.backendConnected === false) return source + ' · 服务连接中断';
+  if (!state.running) return source + ' · 已停止';
+  if (state.status === 'connected' && !state.fresh) return source + ' · 等待有效数据';
+  if (showInterval && state.config.mode === 'simulated' && state.status === 'connected' && state.config.interval > 0) {
+    return source + ' · ' + state.config.interval / 1000 + ' 秒更新';
+  }
+  return source + ' · ' + (stateNames[state.status] ?? '等待数据');
+}
+
 export function renderMonitorSummary(registry, collector) {
   const state = collector.view();
   const set = (id, text) => { document.getElementById(id).textContent = text; };
   const source = document.getElementById('dashboard-monitor-source');
-  const live = state.running && state.status === 'connected';
-  const status = state.running ? stateNames[state.status] ?? '等待数据' : '已停止';
-  source.textContent = (sourceNames[state.config.mode] ?? '采集') + ' · ' + status;
+  const disconnected = state.backendConnected === false;
+  const live = !disconnected && state.running && state.status === 'connected';
+  source.textContent = monitorSourceLabel(state);
   source.dataset.connected = String(live);
   set('dashboard-sensor-fresh', state.fresh ?? '—');
   set('dashboard-sensor-abnormal', state.abnormal ?? '—');
@@ -40,7 +51,9 @@ export function renderMonitorSummary(registry, collector) {
   const text = detail.querySelector('span');
   link.hidden = !selected;
   text.hidden = Boolean(selected);
-  text.textContent = live ? '当前无越限测点' : '等待有效采集';
+  let highlight = '等待有效采集';
+  if (live && state.fresh > 0) highlight = unavailable ? '有效测点中未见越限' : '当前无越限测点';
+  text.textContent = highlight;
   if (selected) {
     const { tag, name, unit } = selected.definition;
     link.href = '#/monitor/analysis/' + encodeURIComponent(tag);

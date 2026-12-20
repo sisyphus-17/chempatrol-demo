@@ -48,7 +48,7 @@ export function createGrowthPrograms(three, renderer, scene, camera, cutMaterial
     preparing = true;
     try {
       while (!disposed && cursor < pending.length && pending[cursor].time <= time) {
-        await withLighting(() => submit(12, time));
+        await withLighting(() => submit(2, time));
         if (cursor < pending.length && pending[cursor].time <= time) {
           await new Promise(resolve => setTimeout(resolve, 0));
         }
@@ -70,7 +70,15 @@ export function createGrowthPrograms(three, renderer, scene, camera, cutMaterial
         }
         await Promise.all(linking);
         if (error) throw error;
-      } else await withLighting(() => submit(Infinity, .16));
+      } else {
+        const linking = [];
+        while (!disposed && cursor < pending.length && pending[cursor].time <= .45) {
+          const batch = withLighting(() => submit(24, .45));
+          if (batch) linking.push(batch.catch(() => {}));
+          if (cursor < pending.length && pending[cursor].time <= .45) await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        await Promise.all(linking);
+      }
       if (!firstOverview || !warmBuffers || disposed) return;
       // Submitting shaders does not upload the actual model's geometry buffers or VAOs.
       // Touch those once in the existing loading phase, using the same onscreen programs.
@@ -93,8 +101,8 @@ export function createGrowthPrograms(three, renderer, scene, camera, cutMaterial
     step(progress) {
       if (preparing || cursor >= pending.length) return;
       const untilUse = pending[cursor].time - progress;
-      // Leave CPU time for orbit input and drawing while later batches link in parallel.
-      if (untilUse <= .32) submit(untilUse < .10 ? 5 : 2);
+      // Limit to one shader submission per frame so mid-animation frames never stall.
+      if (untilUse <= .35) submit(1);
     },
     dispose() { disposed = true; pending = []; samples.length = 0; layouts.clear(); }
   };

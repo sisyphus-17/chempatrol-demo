@@ -25,15 +25,24 @@ export function renderReviewSummary(alarms) {
   )[0];
   const focus = document.getElementById('dashboard-review-focus');
   const detail = document.getElementById('dashboard-review-detail');
+  const cta = document.getElementById('dashboard-review-cta');
   focus.hidden = !priority;
   detail.hidden = Boolean(priority);
   if (priority) {
-    focus.href = '#/alarms/' + encodeURIComponent(priority.id);
+    const targetHref = '#/alarms/' + encodeURIComponent(priority.id);
+    focus.href = targetHref;
+    if (cta) {
+      cta.href = targetHref;
+      cta.title = '进入 ' + priority.deviceId + '（' + priority.id + '）复核';
+    }
     focus.dataset.level = priority.level;
     focus.children[0].textContent = (levels[priority.level] ?? '待关注') + ' · ' + priority.deviceId;
     focus.children[1].textContent = priority.type;
     focus.title = [priority.deviceId, priority.type, sources[priority.source], stages[priority.state], priority.time]
       .filter(Boolean).join(' · ');
+  } else if (cta) {
+    cta.href = '#/alarms';
+    cta.title = '打开报警复核中心';
   }
 }
 

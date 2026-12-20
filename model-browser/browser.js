@@ -3,10 +3,10 @@ import {createCampusInstances} from "../campus-instances.js";
 import {watchGraphics} from "../graphics-recovery.js";
 import {registeredLayout, sectionProfile, sectionColors, equipmentConnections, processLineFor} from "../equipment-process.js";
 import {buildInternals, clippedEquipmentMaterial} from "../equipment-internals.js";
-import {createCampusSurvey} from "../campus-survey.js";
-import {createPlantAtmosphere} from "../plant-atmosphere.js?v=public-night-2";
+import {createCampusSurvey, distantCampusOrbit} from "../campus-survey.js";
+import {createPlantAtmosphere} from "../plant-atmosphere.js";
 import {createParkEntry} from "./park-entry.js";
-import {createModelGrowth,createGrowthMaterialCache} from "./growth.js?v=opening-2";
+import {createModelGrowth,createGrowthMaterialCache} from "./growth.js";
 import {createDirectory, inspectionViews} from "./directory.js";
 import {campusPose, createEquipmentLabel, fittedDistance, inspectionContext, inspectionGeometry, rememberInspectionView} from "./framing.js";
 import {mountWorkspace} from "./workspace.js";
@@ -4746,16 +4746,24 @@ function moveInspectionCamera(position, target, spread, section, previousShadow 
     target, duration:750, shadow:{from:previousShadow, target, spread}};
   blendInspectionShadow(k.shadow, 0);
 }
+function distantView(wide, camera) {
+  if ((U === "campus" || U === "plan") && !We?.snapshot().tag) {
+    return distantCampusOrbit(wide, o.getDistance());
+  }
+  return camera.position.y > (wide ? 84 : 100);
+}
+
+let overviewShadow = false;
 function drawSurface() {
   const inspection = We?.snapshot(), shadow = b.shadow;
-  const elevated = a.position.y > (shadow.mapSize.x < 4096 ? 84 : 100);
+  const elevated = distantView(overviewShadow, a);
   const approaching = inspection?.stage === 1 && elevatedInspectionApproach();
   // Keep the original outside draw path while the camera can still see the site.
   const available = (outsideView() || approaching) && !O && !q &&
     (!inspection?.tag || approaching) && !Je?.planning;
-  const overview = available && (U === "campus" || U === "plan" || approaching) && elevated;
+  overviewShadow = available && (U === "campus" || U === "plan" || approaching) && elevated;
   const pixels = Math.max(1024, s.domElement.width, s.domElement.height);
-  const shadowSize = overview ? Math.min(4096, 2 ** Math.ceil(Math.log2(pixels))) : 4096;
+  const shadowSize = overviewShadow ? Math.min(4096, 2 ** Math.ceil(Math.log2(pixels))) : 4096;
   if (shadow.mapSize.x !== shadowSize) {
     shadow.mapSize.set(shadowSize, shadowSize);
     if (shadow.intensity > 0) shadow.needsUpdate = s.shadowMap.needsUpdate = true;
@@ -4779,6 +4787,7 @@ function drawCampus(now=performance.now()){
   park?.syncLighting(isParkExterior());
   const cache = !growth && !q && !We?.snapshot().tag;
   if (atmosphere) atmosphere.render(now, { outdoor, section: We?.sectionRoot, ready: Pe.ready, district: park?.root,
+    freezeShadows: Boolean(growth),
     shadowKey: cache ? [U,tt,G,O,C,o.getDistance()<180].join("/") : null }, draw);
   else draw();
   maniCourse?.project();
@@ -4835,7 +4844,7 @@ function setSampleReflection(baked) {
   }
 }
 park=createParkEntry(wr,window.__campusV2,root=>growth?.addDistrict(root),()=>{Ge=true});
-survey=createCampusSurvey(wr,i,()=>{s.shadowMap.needsUpdate=true;Ge=true});
+survey=createCampusSurvey(wr,i,()=>{s.shadowMap.needsUpdate=true;Ge=true},distantView);
 let lightingFrame = false, graphics;
 atmosphere=createPlantAtmosphere({
   three:wr,scene:i,renderer:s,camera:a,lighting:{sun:b,hemisphere:x},getRoot:()=>ye,viewport:r,statusAfter:t,
@@ -4895,7 +4904,6 @@ if (outdoorOpening) {
 park.syncLighting(isParkExterior());
 await atmosphere.warmPrograms({...warmScene, outdoor: outsideView()});
 let B=se?.site_dimensions_m||[720,480];t.textContent=`${B[0]} \xD7 ${B[1]} m \xB7 2 \u6761\u76D1\u6D4B\u4EA7\u7EBF \xB7 ${Pe.tags.length} \u4E2A\u8BBE\u5907\u6807\u8BC6`,Pe.source="V7.1",Pe.sharedGeometry=!!e,Ip({api:window.__campusV2,metadata:se,platformHost:e,finishGrowth:()=>growth?.finish(),replayGrowth:()=>startGrowth(true),disposePark:()=>{graphics?.dispose();growth?.finish();growthMaterials.dispose();park?.dispose();campusInstances?.dispose();survey?.dispose();atmosphere?.dispose();sampleProbeResource?.dispose();}});
-// Prepare the opening sequence while the loading panel still covers the canvas.
 await startGrowth()?.ready;
 openingModel=false;Pe.ready=true;drawCampus(performance.now());
 document.querySelector("#interior-select").disabled=false;n.hidden=true;Ge=true},Te=j=>{Pe.errors.push(String(j)),n.textContent="\u6A21\u578B\u52A0\u8F7D\u5931\u8D25\uFF0C\u8BF7\u5237\u65B0\u91CD\u8BD5\u3002"};async function le(){if(e)try{let L=await e.model();if(!L)throw Error("\u5382\u533A\u6A21\u578B\u672A\u80FD\u52A0\u8F7D");let ne=Sb(L);await Se({scene:ne});return}catch(L){Te(L);return}const campusDecoder = new Fu().setDecoderPath("../assets/draco/");

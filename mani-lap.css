@@ -189,6 +189,17 @@ main:has(#view-patrol:not([hidden])) .page-footer > span + span { display: none;
 .station-list li span {margin-right:auto;font-size:12px}
 .station-finish {font-size:12px}
 .station-finish select {max-width:64%;color:inherit;background:var(--panel,#17313b);border:1px solid var(--line);padding:3px 6px;border-radius:4px}
+.route-mode-switch {display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:7px;background:#091a25}
+.route-mode-switch button {min-height:28px;padding:2px 10px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;white-space:nowrap}
+.route-mode-switch button[aria-pressed="true"] {color:#b5f3f0;border-color:#406978;background:#1a3a49;font-weight:650}
+.station-map .custom-route-overlay {position:absolute;inset:0;width:100%;height:100%;z-index:3;cursor:crosshair;touch-action:none}
+.custom-route-panel {display:grid;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#0c212c}
+.custom-route-status {margin:0;font-size:12px;line-height:1.5;color:var(--text)}
+.custom-route-status[data-valid="true"] {color:#8df0be}
+.custom-route-status[data-valid="false"] {color:#ff9ba6}
+.custom-route-actions {display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.custom-route-actions button {padding:4px 9px;font-size:12px}
+.custom-route-help {margin:0;font-size:11px;color:var(--muted);line-height:1.5}
 
 @media (max-width: 820px) {
   .patrol-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }

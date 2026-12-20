@@ -1,5 +1,5 @@
-const serviceHost=(typeof location!=='undefined'&&location.hostname)?(location.hostname.includes(':')?`[${location.hostname}]`:location.hostname):'127.0.0.1';
-export const navigationService=`http://${serviceHost}:18767`;
+import {serviceEndpoints} from './service-endpoints.js';
+export const navigationService=serviceEndpoints().navigation;
 export const escapeHtml = value => String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 export const time = value => {
   if(!value)return '—';

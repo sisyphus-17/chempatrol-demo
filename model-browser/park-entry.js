@@ -1,8 +1,12 @@
+import {baseViews} from './district/base-layout.js';
 import {readLighting, useParkLighting} from './district/lighting.js';
 
 // Load daylight alongside the native campus. The perimeter geometry can then
 // join the opening in small batches without changing the lighting mid-frame.
 export function createParkEntry(three, viewer, onReady, redraw) {
+  viewer.camera.far = 16500;
+  viewer.camera.updateProjectionMatrix();
+  if (viewer.controls) viewer.controls.maxDistance = 10500;
   const abort = new AbortController(), {signal} = abort;
   let park, arrivingPark, lighting, pendingImages, daylightRequest;
   let started = false, nextFrame = 0;
@@ -35,17 +39,23 @@ export function createParkEntry(three, viewer, onReady, redraw) {
         pendingImages = null;
       }
     }
+    // A camera cut can request an immediate draw between two traffic ticks.
+    park?.syncView();
     lighting?.sync(exterior, viewer.currentView);
   }
   async function prepareOpening() {
-    // Use the existing loading interval for the perimeter geometry. The timeout
-    // preserves the normal background arrival when a visitor has a slow connection.
+    // On a cold network the entire campus animation can finish before the
+    // extension arrives. Start wide shots with both areas on the same clock.
+    const destination = new URLSearchParams(location.search).get('view');
+    const wideOpening = ["campus","plan"].includes(viewer.currentView) &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches;
     let lightingTimer, parkTimer;
     const surroundings = begin();
     try {
       await Promise.race([preloadDaylight(), new Promise(resolve => { lightingTimer = setTimeout(resolve,90); })]);
       if (!signal.aborted) syncLighting(true);
-      await Promise.race([surroundings, new Promise(resolve => { parkTimer = setTimeout(resolve,850); })]);
+      if (wideOpening || Object.hasOwn(baseViews, destination)) await surroundings;
+      else await Promise.race([surroundings, new Promise(resolve => { parkTimer = setTimeout(resolve,320); })]);
     } finally {
       clearTimeout(lightingTimer);
       clearTimeout(parkTimer);

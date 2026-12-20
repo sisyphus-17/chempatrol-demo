@@ -23,6 +23,7 @@ export function cameraHref(source=location,overrides={},view='live'){
   const context={...inspectionContext(source),...overrides}
   const params=new URLSearchParams()
   for(const key of fields)if(context[key])params.set(key,context[key])
+  if(overrides.takeover==='1'||overrides.takeover===true)params.set('takeover','1')
   const page=(source.pathname||'').endsWith('/live.html')?'live.html':'index.html'
   if((source.pathname||'').endsWith('/mani.html')){
     const back=new URLSearchParams(source.search).get('from')

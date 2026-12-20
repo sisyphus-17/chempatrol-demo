@@ -15,6 +15,13 @@ function ordinaryMesh(mesh, material, canInstance) {
     !Object.hasOwn(material, "onBeforeRender");
 }
 
+export function canBatchCampusMesh(source, canInstance) {
+  const material = source.material;
+  return candidateName.test(source.name) && source.isMesh && material?.isMeshStandardMaterial &&
+    ordinaryMesh(source, material, canInstance) && source.renderOrder === 0 &&
+    source.frustumCulled && instanceTransform(source.matrixWorld);
+}
+
 function instanceTransform(matrix) {
   // Three.js can transform normals for rotation and scale, but not for shear
   // or negative-handed instance matrices.
@@ -49,10 +56,8 @@ export function createCampusInstances(three, scene, root, canInstance = () => fa
   root.updateWorldMatrix(true, true);
 
   root.traverse(source => {
-    if (!candidateName.test(source.name) || !source.isMesh) return;
+    if (!canBatchCampusMesh(source, canInstance)) return;
     const {geometry, material, matrixWorld, castShadow, receiveShadow} = source;
-    if (!material?.isMeshStandardMaterial || !ordinaryMesh(source, material, canInstance) ||
-        source.renderOrder !== 0 || !source.frustumCulled || !instanceTransform(matrixWorld)) return;
     const key = [geometry.id, material.id, castShadow, receiveShadow].join("/");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push({source, matrix: matrixWorld.clone()});

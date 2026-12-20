@@ -21,6 +21,7 @@ export function nightAir(T,group,fixtures,x,top,z){
     const mesh=new T.InstancedMesh(geometry,mat,items.length),o=new T.Object3D();
     for(const [i,[px,py,pz,w,h]] of items.entries()){o.position.set(px,py,pz);o.scale.set(w,h,1);o.updateMatrix();mesh.setMatrixAt(i,o.matrix);}
     mesh.name=name;mesh.raycast=()=>{};mesh.frustumCulled=false;mesh.renderOrder=3;group.add(mesh);pieces.push(mat);
+    return mesh;
   }
   billboards("火炬·橙黄火舌",[[x,top+2.65,z,3.3,5.5]],`
     float h=sheetUV.y, flow=nt*2.9;
@@ -43,8 +44,16 @@ export function nightAir(T,group,fixtures,x,top,z){
         (3.0+9.0*t)*scale,(3.2+6.8*t)*scale]);
     }
   }
-  billboards("火炬白烟与冷却区蒸汽",steam,`
+  // Steam begins just inside the three open rims built in services.py.
+  for(const [sx,sy,sz,r] of [[-1824,124,-150,38],[-1633,133,-150,40],[-1727,106,-20,33]]){
+    for(let i=0;i<10;i++){
+      const t=i/9;
+      steam.push([sx+t*24+51*t*t,sy+r*(.21+2.52*t),sz-19*t,r*(1.69+2.9*t),r*(1.4+1.65*t)]);
+    }
+  }
+  const vapour=`
     vec2 p=(sheetUV-.5)*2.;
+    p.x+=nightWind*.28*(p.y+.7);
     vec2 drift=vec2(sheetSeed*.47-nt*(.11+nightWind*.045),sheetSeed*.16-nt*.18);
     float coarse=haze(sheetUV*3.6+drift);
     float detail=haze(sheetUV*9.+drift*1.7+coarse*1.3);
@@ -52,7 +61,20 @@ export function nightAir(T,group,fixtures,x,top,z){
     float edge=length(p+vec2((cloud-.5)*.47,(detail-.5)*.18));
     float puff=(1.-smoothstep(.30,1.03,edge))*smoothstep(.20,.78,cloud);
     float a=puff*(.16+humidity*.12)*nightDim;
-    diffuseColor=vec4(mix(vec3(.26,.35,.39),vec3(.75,.82,.83),cloud),a);if(a<.003)discard;`);
+    diffuseColor=vec4(mix(vec3(.26,.35,.39),vec3(.75,.82,.83),cloud),a);if(a<.003)discard;`;
+  billboards("火炬白烟与冷却区蒸汽",steam,vapour);
+  let plumes;
+  function steamOutlets(vents){
+    const jets=[];
+    for(const [x,y,z,r] of vents){
+      for(let i=0;i<9;i++){
+        const u=i/8;
+        const width=r*((y<33?1.7:.29)+2.95*u);
+        jets.push([x+r*u*(.82+1.52*u),y+r*(.10+3.42*u),z-.58*r*u,width,width*.89]);
+      }
+    }
+    return billboards("装置区 · 高位排汽与风机水汽",jets,vapour);
+  }
   const cone=new T.CylinderGeometry(.055,1,1,16,1,true);
   const ray=new T.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false});
   ray.customProgramCacheKey=()=>'industrial-fog-rays';
@@ -68,14 +90,18 @@ export function nightAir(T,group,fixtures,x,top,z){
     o.quaternion.setFromUnitVectors(up,new T.Vector3(...l.axis));o.position.fromArray(l.at).addScaledVector(new T.Vector3(...l.axis),len*.5);
     o.scale.set(len*.29,len,len*.29);o.updateMatrix();beams.setMatrixAt(i,o.matrix);});
   beams.name="潮湿空气中的局部光束";beams.raycast=()=>{};group.add(beams);
-  return {update(t,amount,w){skyline.update(amount,w);time.value=t%4096;night.value=amount;humidity.value=Math.max(w.fog,w.rain*.78,w.snow*.5);wind.value=w.windX*w.wind;},
+  return {update(t,amount,w,vents){
+      if(vents&&!plumes)plumes=steamOutlets(vents);
+      if(plumes)plumes.visible=!!vents;
+      skyline.update(amount,w);time.value=t%4096;night.value=amount;humidity.value=Math.max(w.fog,w.rain*.78,w.snow*.5);wind.value=w.windX*w.wind;
+    },
     dispose(){skyline.dispose();for(const mat of pieces)mat.dispose();geometry.dispose();ray.dispose();cone.dispose();}};
 }
 
 // Distant atmospheric scenery sits beyond the modeled district and never participates in picking.
 function distantHorizon(T,group) {
-  const shape=new T.CylinderGeometry(1240,1240,176,144,1,true);
-  const paint=new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,fog:false});
+  const shape=new T.CylinderGeometry(7300,7300,735,144,1,true);
+  const paint=new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide??2,toneMapped:false,fog:false});
   paint.customProgramCacheKey=()=>"industrial-distant-hills";
   paint.onBeforeCompile=shader=>{
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=modelMatrix*vec4(transformed,1.);
@@ -83,7 +109,7 @@ function distantHorizon(T,group) {
       gl_Position=projectionMatrix*mvPosition;`);
   };
   const horizon=new T.Mesh(shape,paint);horizon.frustumCulled=false;
-  horizon.name="远景山脊与园区灯火";horizon.position.y=54;horizon.raycast=()=>{};horizon.renderOrder=-3;horizon.visible=false;group.add(horizon);
+  horizon.name="远景山脊与园区灯火";horizon.position.y=221;horizon.raycast=()=>{};horizon.renderOrder=-3;horizon.visible=false;group.add(horizon);
   let image,texture,disposed=false,retryAt=0;
   function read() {
     image=new Image();
@@ -92,6 +118,8 @@ function distantHorizon(T,group) {
     image.onerror=()=>{image=null;retryAt=Date.now()+60000;};
     image.src=new URL("./assets/industrial-distant-horizon.png",import.meta.url).href;
   }
+  // Include the sky strip in the opening material warm-up even in daylight.
+  read();
   return {update(amount,w){if(amount>.012&&!image&&Date.now()>retryAt)read();horizon.visible=!!texture&&amount>.012;
     paint.opacity=amount*Math.exp(-2.4*w.fog-.72*w.rain-1.2*w.snow);},
     dispose(){disposed=true;if(image){image.onload=null;image.onerror=null;}texture?.dispose();shape.dispose();paint.dispose();}};

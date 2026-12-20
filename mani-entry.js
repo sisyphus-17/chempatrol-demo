@@ -1,9 +1,7 @@
+import {serviceEndpoints} from './service-endpoints.js';
 import {cameraHref} from './mani-link.js'
 
-const fixedPort=Number(location.port||80)
-const serviceHost=location.hostname&&location.hostname.includes(':')?`[${location.hostname}]`:(location.hostname||'127.0.0.1')
-const fixedService=`http://${serviceHost}:`+(fixedPort<=54863?fixedPort+10672:fixedPort-10672)
-const mapService=`http://${serviceHost}:18767`
+const {course: fixedService, navigation: mapService} = serviceEndpoints()
 let cameraState='正在读取',operation='正在读取',polling=false,fleet=null
 let receiptKey='',receiptAt=0,receiptBusy=false
 const change=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text}

@@ -1,5 +1,6 @@
 import {bindProcessMap} from "../plant-process-map.js";
 import {bindProjection} from "./framing.js";
+import {mountBaseExplorer} from "./base-explorer.js";
 
 export function mountWorkspace(api, replayGrowth, metadata, inspect) {
   const get = selector => document.querySelector(selector);
@@ -97,6 +98,7 @@ export function mountWorkspace(api, replayGrowth, metadata, inspect) {
   sidebar.setAttribute("aria-label", "三维浏览目录");
   collapse.setAttribute("aria-controls", sidebar.id);
   setLayout();
+  const releaseExplorer = mountBaseExplorer(api, bar, label);
   const releaseProjection = bindProjection(api);
   tabs.addEventListener("keydown", tabKey);
   document.addEventListener("pointerdown", outside);
@@ -105,6 +107,7 @@ export function mountWorkspace(api, replayGrowth, metadata, inspect) {
   return () => {
     observer.disconnect();
     removeProcess();
+    releaseExplorer();
     releaseProjection();
     tabs.removeEventListener("keydown", tabKey);
     document.removeEventListener("pointerdown", outside);

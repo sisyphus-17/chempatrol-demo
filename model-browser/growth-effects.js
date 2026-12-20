@@ -35,7 +35,7 @@ function structureOutlines(three, groups, parent) {
     let triangles = 0;
     for (const candidate of candidates.sort((a,b)=>b.weight-a.weight)) {
       const {mesh} = candidate;
-      if (parents.has(mesh.parent) || triangles + candidate.triangles > 30000) continue;
+      if (parents.has(mesh.parent) || triangles + candidate.triangles > 14000) continue;
       const wire = new three.Mesh(mesh.geometry, material);
       wire.matrixAutoUpdate = false;
       wire.matrix.copy(mesh.matrixWorld);
@@ -44,7 +44,7 @@ function structureOutlines(three, groups, parent) {
       layer.add(wire);
       parents.add(mesh.parent);
       triangles += candidate.triangles;
-      if (layer.children.length === 5) break;
+      if (layer.children.length === 3) break;
     }
     if (!layer.children.length) { material.dispose(); continue; }
     parent.add(layer);
@@ -55,9 +55,8 @@ function structureOutlines(three, groups, parent) {
       for (const {group, layer, material} of layers) {
         layer.visible = t > group.start-.045 && t < group.end;
         if (!layer.visible) continue;
-        const p = Math.max(0,(t-group.start)/(group.end-group.start));
         const span = group.high-group.low, uniforms = material.uniforms;
-        uniforms.front.value = group.low+span*p*p*(3-2*p);
+        uniforms.front.value = group.plane.constant;
         uniforms.reach.value = Math.max(2.5,Math.min(15,span*.28));
         uniforms.opacity.value = .70*Math.min(1,(t-group.start+.045)/.045,(group.end-t)/.045);
       }

@@ -1,7 +1,20 @@
-import { sensorState, rememberSample, sparklinePath } from './rs485-sensor-state.js';
+import { STALE_AFTER, sensorState, rememberSample, sparklinePath } from './rs485-sensor-state.js';
 
 // Separate physical measurements from the existing simulated process tags.
-let sample = null, nextRead = 0, inFlight = false;
+let sample = null, nextRead = 0, inFlight = false, consecutiveFailures = 0;
+let feedMessage = '等待采集';
+
+function sourceMessage(now = Date.now()) {
+  if (!sample) return feedMessage;
+  const age = now - sample.collectedAt;
+  return age < -1000 || age > STALE_AFTER ? '数据已过期' : '';
+}
+
+function readingState(kind, message = sourceMessage()) {
+  if (message) return { online: false, label: message };
+  return sensorState(sample[kind], kind);
+}
+
 const histories = { temperature: [], humidity: [], smoke: [], alcohol: [] };
 const clock = new Intl.DateTimeFormat('zh-CN', {
   timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
@@ -42,7 +55,7 @@ function ensureLivePanels() {
     panel.className = 'rs485-live-panel';
     panel.dataset.rs485LivePanel = '';
     panel.setAttribute('aria-label', '厂房内部传感器采集');
-    panel.innerHTML = '<div class="rs485-live-heading"><h2>厂房内部</h2><span>RS485 实测 · 1 秒采样</span><span class="rs485-live-summary" data-rs485-summary></span></div>' +
+    panel.innerHTML = '<div class="rs485-live-heading"><h2>厂房内部</h2><span data-rs485-cadence>RS485 实测</span><span class="rs485-live-summary" data-rs485-summary></span></div>' +
       '<div class="rs485-live-grid">' +
       cardHtml('alcohol', '乙醇蒸气浓度', '<div><b data-alcohol>—</b><small>ppm</small></div>') +
       cardHtml('smoke', '烟雾传感器示值', '<div><b data-smoke>—</b><small>ppm</small></div>') +
@@ -74,7 +87,7 @@ function ensureEnvironmentPanels() {
     if (host && !host.querySelector('#rs485-environment')) {
       const panel = document.createElement('section');
       panel.id = 'rs485-environment'; panel.className = 'p-box'; panel.dataset.rs485Environment = '';
-      panel.innerHTML = '<div class="p-box-heading"><h2>现场环境温湿度</h2><span data-port>RS485 · COM6</span></div>' +
+      panel.innerHTML = '<div class="p-box-heading"><h2>现场环境温湿度</h2><span data-port>RS485</span></div>' +
         '<dl class="p-definition-list"><dt>环境温度</dt><dd data-temperature>—</dd><dt>相对湿度</dt>' +
         '<dd data-humidity>—</dd><dt>采集状态</dt><dd data-updated>等待采集</dd></dl>';
       host.prepend(panel);
@@ -88,7 +101,7 @@ function ensureEnvironmentPanels() {
     panel.dataset.rs485Environment = '';
     panel.innerHTML = '<div><span>环境温度</span><strong data-temperature>—</strong></div>' +
       '<div><span>相对湿度</span><strong data-humidity>—</strong></div>' +
-      '<div class="monitor-environment-source"><span data-port>RS485 实测 · COM6</span><small data-updated>等待采集</small></div>';
+      '<div class="monitor-environment-source"><span data-port>RS485 实测</span><small data-updated>等待采集</small></div>';
     footer.before(panel);
   }
 }
@@ -99,35 +112,38 @@ function ensureDashboard() {
   const panel = document.createElement('div');
   panel.className = 'rs485-dashboard'; panel.dataset.rs485Dashboard = '';
   panel.innerHTML = '<div><a href="#/monitor">厂房内部 ↗</a><span data-physical-count>等待采集</span></div>' +
-    '<div title="乙醇蒸气浓度 · COM4"><span>乙醇</span><b data-alcohol-summary>—</b></div>' +
-    '<div title="烟雾传感器示值 · COM7"><span>烟雾</span><b data-smoke-summary>—</b></div>' +
-    '<div title="环境温度 · COM6"><span>温度</span><b data-env-temperature-summary>—</b></div>' +
-    '<div title="相对湿度 · COM6"><span>湿度</span><b data-env-humidity-summary>—</b></div>' +
-    '<div title="声光报警器 · COM5"><span>声光</span><b data-alarm-summary>—</b></div>';
+    '<div><span>乙醇</span><b data-alcohol-summary>—</b></div>' +
+    '<div><span>烟雾</span><b data-smoke-summary>—</b></div>' +
+    '<div><span>温度</span><b data-env-temperature-summary>—</b></div>' +
+    '<div><span>湿度</span><b data-env-humidity-summary>—</b></div>' +
+    '<div><span>声光</span><b data-alarm-summary>—</b></div>';
   host.append(panel);
 }
 
 function applyAll() {
   ensureLivePanels(); ensureEnvironmentPanels(); ensureDashboard();
   const env = sample?.environment, smoke = sample?.smoke, alcohol = sample?.alcohol;
+  const message = sourceMessage();
   const states = {
-    environment: sensorState(env, 'environment'),
-    alarm: sensorState(sample?.alarm, 'alarm'),
-    smoke: sensorState(smoke, 'smoke'),
-    alcohol: sensorState(alcohol, 'alcohol'),
+    environment: readingState('environment', message),
+    alarm: readingState('alarm', message),
+    smoke: readingState('smoke', message),
+    alcohol: readingState('alcohol', message),
   };
-  const defaultPorts = { alarm: 'COM5', environment: 'COM6', smoke: 'COM7', alcohol: 'COM4' };
   const onlineCount = Object.values(states).filter(state => state.online).length;
   for (const livePanel of document.querySelectorAll('[data-rs485-live-panel]')) {
     livePanel.dataset.allOffline = String(onlineCount === 0);
-    setText(livePanel, '[data-rs485-summary]', onlineCount === 0 ? '0 / 4 通道在线 · 硬件未接入' : onlineCount + ' / 4 通道在线');
+    const interval = sample?.sampleIntervalMs;
+    setText(livePanel, '[data-rs485-cadence]', Number.isFinite(interval) && interval > 0 ? 'RS485 实测 · ' + interval / 1000 + ' 秒采样' : 'RS485 实测');
+    setText(livePanel, '[data-rs485-summary]', message || onlineCount + ' / 4 通道在线');
   }
   for (const card of document.querySelectorAll('[data-rs485-kind]')) {
     const kind = card.dataset.rs485Kind, metric = card.dataset.rs485Metric;
     const reading = sample?.[kind], state = states[kind];
     card.dataset.online = String(state.online);
     setText(card, '[data-state]', state.label);
-    setText(card, '[data-port]', (reading?.portName || defaultPorts[kind]) + ' · ' + (reading?.baudRate || (kind === 'alarm' ? 115200 : 9600)) + ' / 8N1 · 站号 ' + (reading?.slaveId || 1));
+    const portDetails = [reading?.portName, reading?.baudRate && reading.baudRate + ' / 8N1', reading?.slaveId && '站号 ' + reading.slaveId];
+    setText(card, '[data-port]', portDetails.filter(Boolean).join(' · ') || '—');
     setText(card, '[data-updated]', state.online ? '采样 ' + time(reading.observedAt) : state.label);
     setText(card, '[data-error]', state.online ? '' : (state.error || ''));
     if (kind === 'alarm') {
@@ -159,54 +175,70 @@ function applyAll() {
     panel.dataset.online = String(state.online);
     setText(panel, '[data-temperature]', state.online ? env.temperatureC.toFixed(1) + ' ℃' : '—');
     setText(panel, '[data-humidity]', state.online ? env.humidityRh.toFixed(1) + ' %RH' : '—');
-    setText(panel, '[data-port]', 'RS485 实测 · ' + (env?.portName || 'COM6'));
+    setText(panel, '[data-port]', ['RS485 实测', env?.portName].filter(Boolean).join(' · '));
     setText(panel, '[data-updated]', state.online ? '最近采集 ' + time(env.observedAt) : state.label);
   }
   for (const panel of document.querySelectorAll('[data-rs485-dashboard]')) {
-    const count = Object.values(states).filter(state => state.online).length;
-    setText(panel, '[data-physical-count]', count + ' / 4 台在线');
-    const alarmPort = sample?.alarm?.portName || 'COM5';
-    const alcoholPort = alcohol?.portName || 'COM4';
-    const smokePort = smoke?.portName || 'COM7';
-    const envPort = env?.portName || 'COM6';
+    setText(panel, '[data-physical-count]', message || onlineCount + ' / 4 台在线');
     setText(panel, '[data-alarm-summary]', states.alarm.online ? alarmStatus(sample.alarm.statusWord) : states.alarm.label);
     setText(panel, '[data-alcohol-summary]', states.alcohol.online ? alcohol.concentrationPpm + ' ppm' : states.alcohol.label);
     setText(panel, '[data-smoke-summary]', states.smoke.online ? smoke.concentrationPpm + ' ppm' : states.smoke.label);
     setText(panel, '[data-env-temperature-summary]', states.environment.online ? env.temperatureC.toFixed(1) + ' ℃' : states.environment.label);
     setText(panel, '[data-env-humidity-summary]', states.environment.online ? env.humidityRh.toFixed(1) + ' %RH' : states.environment.label);
     const rowStates = [
-      ['[data-alcohol-summary]', states.alcohol.online, '乙醇蒸气浓度 · ' + alcoholPort],
-      ['[data-smoke-summary]', states.smoke.online, '烟雾传感器示值 · ' + smokePort],
-      ['[data-env-temperature-summary]', states.environment.online, '环境温度 · ' + envPort],
-      ['[data-env-humidity-summary]', states.environment.online, '相对湿度 · ' + envPort],
-      ['[data-alarm-summary]', states.alarm.online, '声光报警器 · ' + alarmPort],
+      ['[data-alcohol-summary]', states.alcohol.online, '乙醇蒸气浓度', alcohol?.portName],
+      ['[data-smoke-summary]', states.smoke.online, '烟雾传感器示值', smoke?.portName],
+      ['[data-env-temperature-summary]', states.environment.online, '环境温度', env?.portName],
+      ['[data-env-humidity-summary]', states.environment.online, '相对湿度', env?.portName],
+      ['[data-alarm-summary]', states.alarm.online, '声光报警器', sample?.alarm?.portName],
     ];
-    for (const [selector, online, tip] of rowStates) {
+    for (const [selector, online, label, port] of rowStates) {
       const row = panel.querySelector(selector)?.parentElement;
       if (row) {
         row.dataset.online = String(online);
-        row.title = tip;
+        const tip = port ? label + ' · ' + port : label;
+        if (row.title !== tip) row.title = tip;
       }
     }
   }
+}
+
+async function fetchRs485Sample() {
+  for (const url of ['./api/rs485/sensors', './assets/rs485-sensors.json']) {
+    try {
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(1500) });
+      if (response.ok) return await response.json();
+    } catch {}
+  }
+  throw Error('RS485 sample unavailable');
 }
 
 async function refresh() {
   if (document.hidden) return;
   applyAll();
   if (inFlight || Date.now() < nextRead) return;
-  inFlight = true; nextRead = Date.now() + 500;
+  inFlight = true; nextRead = Date.now() + 1000;
   try {
-    const response = await fetch('./assets/rs485-sensors.json', { cache: 'no-store', signal: AbortSignal.timeout(1500) });
-    if (!response.ok) throw Error('RS485 sample unavailable');
-    const value = await response.json();
+    const value = await fetchRs485Sample();
     // A successful file read alone is not a successful sensor measurement.
-    sample = value?.schemaVersion === 2 && value.source === 'modbus-rtu' ? value : null;
+    if (value?.schemaVersion !== 2 || value.source !== 'modbus-rtu' || !Number.isFinite(value.collectedAt)) {
+      throw new SyntaxError('Invalid RS485 sample');
+    }
+    consecutiveFailures = 0;
+    sample = value;
+    if (sourceMessage()) return;
     rememberSample(histories.smoke, sample?.smoke, 'smoke');
     rememberSample(histories.alcohol, sample?.alcohol, 'alcohol');
     rememberSample(histories.temperature, sample?.environment, 'temperature');
     rememberSample(histories.humidity, sample?.environment, 'humidity');
-  } catch { sample = null; nextRead = Date.now() + 2000; }
+  } catch (error) {
+    consecutiveFailures++;
+    if (consecutiveFailures >= 2 || !sample) {
+      sample = null;
+      feedMessage = error instanceof SyntaxError ? '格式异常' : '读取失败';
+    }
+    nextRead = Date.now() + 2000;
+  }
   finally { inFlight = false; applyAll(); }
 }
 
@@ -214,9 +246,9 @@ async function refresh() {
 export function refreshRs485Environment() { void refresh(); }
 export function currentEnvironment() {
   const reading=sample?.environment;
-  return { reading, lastValid:histories.temperature.at(-1)?.at, ...sensorState(reading,"environment") };
+  return { reading, lastValid:histories.temperature.at(-1)?.at, ...readingState('environment') };
 }
-const timer = setInterval(() => void refresh(), 500);
+const timer = setInterval(() => void refresh(), 1000);
 addEventListener('hashchange', () => setTimeout(() => void refresh(), 60));
 function refreshNow() { nextRead = 0; void refresh(); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshNow(); });

@@ -50,6 +50,7 @@ function sectionLinks(route, group) {
         ['#/inspections','任务与计划',page === 'inspections'],
         [page === 'camera' ? '#/patrol' : cameraHref(location,{},'patrol'),'厂区巡检',page === 'camera' && route.id !== 'records'],
         [tankHref, '罐壁巡检', page === 'tank-camera'],
+        [tankHref + '#tank-lap', '计时绕罐与下伸', false],
         [liveHref, 'AI 实时监测', page === 'live'],
         [page === 'camera' ? '#/records' : cameraHref(location,{},'records'),'巡检记录',page === 'camera' && route.id==='records']
       ]

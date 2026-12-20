@@ -19,23 +19,23 @@ function makeBeacon(T,viewport){
     s.vertexShader='varying vec2 redUv;varying float redPhase;uniform vec2 redViewport;\n'+s.vertexShader.replace('#include <project_vertex>',`
       vec4 head=modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
       vec4 mvPosition=viewMatrix*head;gl_Position=projectionMatrix*mvPosition;
-      float actual=.28*projectionMatrix[1][1]*redViewport.y/(2.*max(.1,gl_Position.w));
-      gl_Position.xy+=position.xy*(2.*max(1.75,actual)/redViewport)*gl_Position.w;
+      float actual=.39*projectionMatrix[1][1]*redViewport.y/(2.*max(.1,gl_Position.w));
+      gl_Position.xy+=position.xy*(2.*max(10.,actual*4.5)/redViewport)*gl_Position.w;
       redUv=uv-.5;redPhase=fract(dot(head.xz,vec2(.013,.019)));`);
     s.fragmentShader='varying vec2 redUv;varying float redPhase;uniform float redClock,redDim;\n'+s.fragmentShader.replace('#include <map_fragment>',`
       float phase=fract(redClock*.49+redPhase*.85);
       float pulse=smoothstep(.01,.055,phase)*(1.-smoothstep(.44,.55,phase));
       float d=length(redUv);
-      diffuseColor=vec4(vec3(.92,.009,.002),redDim*(.018+.982*pulse)*(1.-smoothstep(.23,.5,d)));
+      diffuseColor=vec4(vec3(.92,.009,.002),redDim*(.43+.57*pulse)*(1.23*exp(-18.*d)+.64*exp(-6.5*d)));
       if(diffuseColor.a<.012)discard;`);
   };
   return {mat,update(now,amount){clock.value=now*.001%4096;brightness.value=amount;size.value[0]=Math.max(1,viewport.width);size.value[1]=Math.max(1,viewport.height);}};
 }
 
 
-function makeLampGlints(T,lamps,viewport) {
+export function makeLampGlints(T,lamps,viewport) {
   const screen={value:new Float32Array(2)}, dim={value:0};
-  const geom=new T.PlaneGeometry(1,1),mat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false});
+  const geom=new T.PlaneGeometry(1,1),mat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,toneMapped:false,blending:2,fog:false});
   mat.customProgramCacheKey=()=>"plant-led-diffuser";
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{glassScreen:screen,glassDim:dim});
@@ -45,26 +45,29 @@ function makeLampGlints(T,lamps,viewport) {
       vec4 mvPosition=viewMatrix*head;
       float distanceToGlass=length(mvPosition.xyz);
       vec3 eye=normalize(cameraPosition-head.xyz);
-      gain=(.58+.42*smoothstep(-.42,.67,dot(eye,beam)))*(.90+.10*sin(head.x*.77+head.y));
-      diameter=clamp(length(instanceMatrix[0].xyz)*projectionMatrix[1][1]*glassScreen.y/(2.*max(1.,distanceToGlass)),1.05,4.6);
-      float extent=3.2+diameter*3.2;
-      mvPosition.z+=min(.47,.23+distanceToGlass*.0018);
+      gain=(.72+.28*smoothstep(-.64,.72,dot(eye,beam)))*(.86+.14*sin(head.x*.77+head.y));
+      gain*=1.-.86*smoothstep(1050.,5300.,distanceToGlass);
+      float pixels=length(instanceMatrix[0].xyz)*projectionMatrix[1][1]*glassScreen.y/(2.*max(1.,distanceToGlass));
+      float sensor=clamp(glassScreen.y/970.,.76,1.65);
+      diameter=clamp(2.52*sensor+pixels*.95,1.8,7.6*sensor);
+      float extent=diameter*4.7;
+      mvPosition.z+=min(.98,.37+distanceToGlass*.0026);
       gl_Position=projectionMatrix*mvPosition;
       lampPx=position.xy*2.*extent;
       gl_Position.xy+=lampPx*(2./glassScreen)*gl_Position.w;`);
     shader.fragmentShader='uniform float glassDim;varying vec2 lampPx;varying float gain,diameter;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-      float d=length(lampPx),r=max(.78,diameter*.48);
-      float core=1.-smoothstep(r*.50,r+1.,d);
-      float air=exp(-1.25*d/max(.8,diameter))*.23;
-      vec2 ray=abs(mat2(.94,.34,-.34,.94)*lampPx);
-      float crossRay=exp(-3.*min(ray.x,ray.y))*exp(-1.2*max(ray.x,ray.y)/(diameter+.65))*.38;
-      float alpha=glassDim*gain*(1.45*core+air+1.25*crossRay);
-      if(alpha<.009)discard;
-      diffuseColor=vec4(mix(vec3(.70,.88,1.),vec3(1.),core),min(1.,alpha));`);
+      float d=length(lampPx)/diameter;
+      float core=exp(-4.2*d*d);
+      float air=exp(-1.21*d);
+      vec2 ray=abs(mat2(.993,.117,-.117,.993)*lampPx);
+      float crossRay=exp(-2.4*min(ray.x,ray.y))*exp(-.91*d);
+      float alpha=glassDim*gain*(1.36*core+.49*air+.255*crossRay);
+      if(alpha<.004)discard;
+      diffuseColor=vec4(mix(vec3(1.,.79,.51),vec3(1.),core),min(1.,alpha));`);
   };
   const m=new T.InstancedMesh(geom,mat,lamps.length),p=new T.Object3D(),up=new T.Vector3(0,1,0),d=new T.Vector3();
   lamps.forEach((l,i)=>{d.fromArray(l.axis);p.position.fromArray(l.at).addScaledVector(d,l.kind==="street"?0:.13);
-    p.quaternion.setFromUnitVectors(up,d);const width=l.kind==="mast"||l.kind==="area"?.61:l.kind==="cabinet"?.13:.31;
+    p.quaternion.setFromUnitVectors(up,d);const width=l.kind==="mast"||l.kind==="area"?.54:l.kind==="cabinet"?.13:.41;
     p.scale.set(width,1,1);p.updateMatrix();m.setMatrixAt(i,p.matrix);
   });
   m.name="防爆灯具可见灯芯";m.raycast=()=>{};m.renderOrder=5;
@@ -204,13 +207,13 @@ export function createNightFixtures(T,scene,fixtures,viewport){
   root.traverse(item=>{if(item.isInstancedMesh && item.frustumCulled)item.computeBoundingSphere();});
   const resources=[box,round,orb,quad,steel,iron,pipe,enamel,railMetal,lens,beacon,sign,signTexture,...indicators];
   return {root,
-    sync(now,amount,weather,ready,outdoor){
+    sync(now,amount,weather,ready,outdoor,vents){
       root.visible=ready&&outdoor;sources.visible=amount>.012;
       lens.color.setRGB(...led4500K).multiplyScalar(7.2*amount);
       glints.update(amount);
       warningLight.update(now,amount);
       sign.color.setRGB(.70*amount,.90*amount,.69*amount);
-      media.update(now*.001,amount,weather);
+      media.update(now*.001,amount,weather,vents);
     },
     dispose(){root.removeFromParent();root.traverse(n=>{if(n.isInstancedMesh)n.dispose();});for(const o of resources)o.dispose();glints.dispose();media.dispose();}
   };

@@ -93,7 +93,7 @@ export function useParkLighting(three,viewer) {
     sun:sun.color.clone(),sunIntensity:sun.intensity,fill:hemisphere.color.clone(),ground:hemisphere.groundColor.clone(),fillIntensity:hemisphere.intensity};
   const originalDirection=sun.position.clone().sub(sun.target.position).normalize();
   const dayDirection=new three.Vector3(-.85,.73,.29).normalize();
-  const haze=new three.Fog(0x96a6ab,460,1370);
+  const haze=new three.Fog(0xc4d4e0,680,3000);
   const weight={value:0}, metals=[], restore=[];
   let images, texturesChanged=false;
   function installImages(loaded) {
@@ -145,7 +145,7 @@ export function useParkLighting(three,viewer) {
       scene.environmentIntensity=exterior?.90:baseline.environment;
       scene.fog=exterior?haze:baseline.fog;
       renderer.toneMapping=exterior?three.NeutralToneMapping:baseline.tone;
-      renderer.toneMappingExposure=exterior?1.21:baseline.exposure;
+      renderer.toneMappingExposure=exterior?1.15:baseline.exposure;
       if(exterior){sun.color.set(0xfff2dd);hemisphere.color.set(0xd5e8ff);hemisphere.groundColor.set(0xac9e89)}
       else{sun.color.copy(baseline.sun);hemisphere.color.copy(baseline.fill);hemisphere.groundColor.copy(baseline.ground)}
       sun.intensity=exterior?3.85:baseline.sunIntensity;

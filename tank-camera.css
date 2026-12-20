@@ -137,3 +137,16 @@
   outline: 2px solid #9ee7ec;
   outline-offset: 3px;
 }
+
+#tank-lap { scroll-margin-top: 72px; }
+#tank-lap h2 { margin: 0 0 8px; font-size: 15px; }
+.tank-lap-guidance { margin: 0 0 8px; }
+#tank-lap label { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+#tank-lap input[type="number"] {
+  width: 80px;
+  padding: 5px 7px;
+  border: 1px solid var(--lp-line);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+}

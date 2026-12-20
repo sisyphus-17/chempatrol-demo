@@ -72,7 +72,7 @@ if (plantNight > .001 && plantShadowTile > 0.) {
       float energy=probe.r*probe.r*12.;
       float wrap=clamp(.86+dot((probe.gba*2.-1.),N)*.64,.36,1.48);
       // Light reflected off decking, paving and vessels arrives from several directions.
-      irradiance+=0.105*plantNight*energy*wrap*vec3(.66,.91,1.08);
+      irradiance+=0.075*plantNight*energy*wrap*vec3(.91,.94,1.0);
     }
     vec4 ids=texelFetch(plantCells,row,0);
     for (int k=0;k<8;k++) {
@@ -86,10 +86,11 @@ if (plantNight > .001 && plantShadowTile > 0.) {
       vec4 lamp=texelFetch(plantLights,ivec2(1,id),0);
       float axial=dot(ray,lamp.xyz), cosine=axial*inversesqrt(d2);
       vec4 optics=texelFetch(plantLights,ivec2(2,id),0);
-      vec3 tint=mix(vec3(${led4500K.map(c=>c.toFixed(4)).join(",")}),vec3(1.,.34,.065),optics.w);
+      vec3 tint=mix(vec3(${led4500K.map(c=>c.toFixed(4)).join(",")}),vec3(1.15,.80,.40),min(1.,optics.w));
+      if(optics.w>1.)tint=vec3(1.,.34,.065);
       float fall=clamp(1.-d2/(range*range),0.,1.);
       float spill=smoothstep(lamp.w-.42,lamp.w+.07,cosine);
-      bounced+=tint*(.24*optics.z*fall*fall*spill/(5.+d2));
+      bounced+=tint*(.16*optics.z*fall*fall*spill/(5.+d2));
       if(cosine<=lamp.w)continue;
       vec3 L=normalize(mat3(viewMatrix)*(-ray));
       float incidence=dot(geometryNormal,L);
@@ -107,17 +108,22 @@ if (plantNight > .001 && plantShadowTile > 0.) {
   }
 }
 #endif`;
-const nightReflection = `if (plantNight>.001 && plantRadiometryReady>.5) {
+const nightReflection = district => `if (plantNight>.001 && plantRadiometryReady>.5) {
   vec3 p=((vec4(geometryPosition,1.)-viewMatrix[3])*viewMatrix).xyz;
   vec3 N=normalize((vec4(geometryNormal,0.)*viewMatrix).xyz);
   vec3 V=normalize((vec4(geometryViewDir,0.)*viewMatrix).xyz);
   vec3 reflection=normalize(mix(reflect(-V,N),N,material.roughness*material.roughness));
+  ${district?`
+  vec2 energy=xgIrradiance(p).rg;
+  float edgeMask=1.;
+  float level=min(1.33,dot(energy,energy)*1.43);
+  float zone=p.x>905.&&p.z<0.?2.:p.z>120.?3.:p.x<0.?0.:1.;`:`
   vec4 local=plantBounceAt(p);
   float edgeMask=1.-smoothstep(0.,22.,max(abs(p.x)-242.,abs(p.z)-169.));
   float level=min(1.4,local.r*local.r*4.7)*edgeMask;
-  float zone=p.x>116.?2.:p.z>12.?3.:p.x < -4.?0.:1.;
+  float zone=p.x>116.?2.:p.z>12.?3.:p.x < -4.?0.:1.;`}
   vec3 siteRadiance=plantReflection(zone,reflection,material.roughness);
-  radiance=mix(radiance,siteRadiance*vec3(.80,.96,1.10)*(.26+level)*.59,plantNight*edgeMask);
+  radiance=mix(radiance,siteRadiance*vec3(.96,.92,.82)*(.15+level)*.49,plantNight*edgeMask);
   iblIrradiance+=0.075*plantNight*level*vec3(.40,.50,.54);
 }`;
 const windowLighting = `if (plantNight > .001) {
@@ -148,7 +154,7 @@ const windowLighting = `if (plantNight > .001) {
 // Separate WebGL contexts own their GPU textures, but the dashboard and its same-origin
 // viewer can reuse the same immutable shadow data throughout a tab's lifetime.
 async function readPackedLighting(asset) {
-  const response=await fetch(new URL(asset,import.meta.url),{signal:AbortSignal.timeout(60000)});
+  const response=await fetch(new URL(asset,import.meta.url),{signal:AbortSignal.timeout(12000)});
   if(!response.ok)throw Error(asset+" "+response.status);
   const bytes=await response.arrayBuffer();
   if(new Uint8Array(bytes)[0]!==31)return bytes;
@@ -177,6 +183,15 @@ function readField(fixtures) {
   return request;
 }
 
+// Model imports can finish before or after the district. Both light fields
+// follow those objects when they move, without modifying saved map data.
+export function watchPlacedModels(scene, install) {
+  const added = ({child}) => { if (child.userData.aiInstance) install(child); };
+  for (const child of scene.children) added({child});
+  scene.addEventListener("childadded", added);
+  return () => scene.removeEventListener("childadded", added);
+}
+
 export function createWorkLighting(three, fixtures, renderer){
   const lightChunk = three.lightsFragmentBegin ?? three.ShaderChunk?.lights_fragment_begin;
   const directLighting = lightChunk?.replace(
@@ -189,10 +204,16 @@ export function createWorkLighting(three, fixtures, renderer){
     const tex=new three.DataTexture(data,w,h,three.RGBAFormat,type);
     tex.generateMipmaps=false;tex.flipY=false;tex.needsUpdate=true;owned.push(tex);return tex;
   }
+  // Calibrate the photograph-like exposure per fixture group after loading the existing shadow map.
+  const opticsByKind={
+    area:[.27,.18],street:[.29,.91],yard:[.56,.6],rack:[.82,.40],gallery:[.97,.24],
+    tower:[1.19,.51],platform:[1.45,.72],crown:[.88,.60],flare:[1,2]
+  };
   const lightData=new Float32Array(fixtures.length*12);
   for(const [i,lamp] of fixtures.entries()){
     const a=lamp.angle*Math.PI/180, k=i*12;
-    lightData.set([...lamp.at,lamp.reach,...lamp.axis,Math.cos(a),Math.tan(a),Math.cos(a*.54),lamp.intensity,lamp.kind==="flare"?1:0],k);
+    const [power,warm]=opticsByKind[lamp.kind]??[.73,.25];
+    lightData.set([...lamp.at,lamp.reach,...lamp.axis,Math.cos(a),Math.tan(a),Math.cos(a*.54),lamp.intensity*power,warm],k);
   }
   uniforms.plantLights={value:texture(lightData,3,fixtures.length,three.FloatType)};
   const white=texture(new Uint8Array([255,255,255,255]),1,1);
@@ -220,6 +241,8 @@ export function createWorkLighting(three, fixtures, renderer){
   function install(root, transient = false){
     if(!root||known.has(root))return;
     known.add(root);
+    const district=!!root.userData.districtLighting;
+    const reflection=nightReflection(district);
     const temporaryMaterials = transient ? new Set() : null;
     root.traverse(node=>{
       if(!node.isMesh)return;
@@ -227,6 +250,7 @@ export function createWorkLighting(three, fixtures, renderer){
         const mat = sectionMaterialSource(visible);
         if (mat !== visible) visible.needsUpdate = true;
         if(!mat?.isMeshStandardMaterial || hooks.has(mat) || temporaryMaterials?.has(mat))continue;
+        if(district&&(mat.metalness<.03||["warm","white","beacon"].includes(mat.name)))continue;
         const instanceSafe = !Object.hasOwn(mat, "onBeforeCompile") && !Object.hasOwn(mat, "customProgramCacheKey");
         const old=mat.onBeforeCompile,oldKey=mat.customProgramCacheKey,base=oldKey.call(mat),glass=/Solar control glazing/i.test(mat.name);
         const brushed=/aluminium cladding|brushed.*stainless|insulation jacket|aluminium panel|stainless cladding|steel skin|metal lagging/i.test(mat.name);
@@ -236,11 +260,11 @@ export function createWorkLighting(three, fixtures, renderer){
           if(brushed)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
             '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,clamp(roughnessFactor*.66,.18,.50),plantNight);');
           shader.fragmentShader=fieldDefinitions+'\n'+shader.fragmentShader
-            .replace('#include <lights_fragment_begin>',directLighting+'\n'+fieldLighting)
-            .replace('#include <lights_fragment_end>',(mat.envMap?'radiance*=mix(1.,.11,plantNight); iblIrradiance*=mix(1.,.15,plantNight);\n':'')+nightReflection+'\n#include <lights_fragment_end>'+(glass?'\n'+windowLighting:''));
+            .replace('#include <lights_fragment_begin>',district?'#include <lights_fragment_begin>':directLighting+'\n'+fieldLighting)
+            .replace('#include <lights_fragment_end>',(mat.envMap?'radiance*=mix(1.,.11,plantNight); iblIrradiance*=mix(1.,.15,plantNight);\n':'')+reflection+'\n#include <lights_fragment_end>'+(glass?'\n'+windowLighting:''));
         }
         // Keep the GLB, district contact map, wind and growth shader hooks composable.
-        const key = () => base+'/plant-work-lamps'+(glass?'/windows':'')+(brushed?'/brushed':'')+(mat.envMap?'/probe':'');
+        const key = () => base+(district?'/district-reflections':'/plant-work-lamps')+(glass?'/windows':'')+(brushed?'/brushed':'')+(mat.envMap?'/probe':'');
         mat.onBeforeCompile=compile;mat.customProgramCacheKey=key;
         mat.needsUpdate=true;
         // Illustration materials are disposed with their section. Only keep restoration

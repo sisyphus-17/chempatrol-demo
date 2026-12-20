@@ -1,16 +1,18 @@
 import {fract, random, skyPixels} from "./plant-sky.js";
 import { mix, solarAt, smooth, weatherAt, weatherLabel } from "./plant-weather.js";
 
+import {lightingHost as host, lightingPreview, setLightingPreview} from "./lighting-choice.js";
 import {sectionBackdrop} from "./equipment-process.js";
 import {lightingPlan} from "./industrial-night-layout.js";
 import {createNightFixtures} from "./industrial-night-fixtures.js";
-import {createWorkLighting} from "./industrial-work-light.js?v=public-night-2";
+import {createWorkLighting, watchPlacedModels} from "./industrial-work-light.js";
+import {canBatchCampusMesh} from "./campus-instances.js";
 import {createGrowthPrograms} from "./model-browser/growth-programs.js";
 
 const clear = { cloud: 0, fog: 0, rain: 0, snow: 0, wind: 0, windX: 0 };
 // Keep both backgrounds resident. A mode switch only changes the texture reference.
 function makeSky(three, renderer, redraw) {
-  const slots = { realtime: {}, preview: {} };
+  const slots = { realtime: {}, night: {}, day: {} };
   let worker, nextId = 0, unavailable = false, disposed = false, dirty = false;
 
   function install(name, pixels, width, height) {
@@ -170,10 +172,12 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
   const sky = makeSky(three, renderer, requestRender);
   const sectionNight = sun.color.clone().setHex(sectionBackdrop.night), sectionDay = sun.color.clone().setHex(sectionBackdrop.day);
   const sectionBackground = sectionNight.clone();
-  const fog = new three.FogExp2(0x688096, .0005);
+  // Changing the fog class forces every material on the site to be compiled again.
+  const fog = new three.Fog(0xc4d4e0, 620, 2800);
   const fixtures = lightingPlan();
   const lamps = createNightFixtures(three, scene, fixtures,renderer.domElement);
   const field = createWorkLighting(three, fixtures, renderer);
+  const stopWatching = watchPlacedModels(scene, object => field.install(object, true));
   const precipitation = makePrecipitation(viewport);
   const label = document.createElement("span");
   label.className = "plant-weather-status";
@@ -181,47 +185,40 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
   previewButton.type="button";previewButton.className="plant-night-preview";
   label.append(statusText,previewButton);
   statusAfter?.after(label);
-  let host=window;
-  try { if (window.top.location.origin===location.origin) host=window.top; } catch {}
-  const readPreview = () => {
-    const mode = new URL(host.location.href).searchParams.get("lighting");
-    return mode === null || mode === "night";
-  };
-  let preview=readPreview();
+  let preview=lightingPreview();
   function pickLighting() {
     if (!realtimeSun) return;
-    solar = preview ? previewSun : realtimeSun;
-    const hidden = !preview && realtimeSun.altitude <= -7;
-    const action = preview ? "恢复实时" : "预览夜景";
-    if (previewButton.hidden !== hidden) previewButton.hidden = hidden;
+    solar = preview==="day" ? daytimeSun : preview==="night" ? previewSun : realtimeSun;
+    if (camera) camera.userData.baseLights = solar.lights;
+    const action = preview ? "恢复实时" : realtimeSun.altitude <= -7 ? "预览日景" : "预览夜景";
     if (previewButton.textContent !== action) previewButton.textContent = action;
-    if (previewButton.getAttribute("aria-pressed") !== String(preview)) {
-      previewButton.setAttribute("aria-pressed", String(preview));
+    if (previewButton.getAttribute("aria-pressed") !== String(!!preview)) {
+      previewButton.setAttribute("aria-pressed", String(!!preview));
     }
     const status = weatherLabel(solar, weatherReport);
     if (statusText.textContent !== status.text) statusText.textContent = status.text;
     if (label.title !== status.detail) label.title = status.detail;
   }
   function changePreview() {
-    const next = readPreview();
+    const next = lightingPreview();
     if (next === preview) return;
     preview = next;
+    if(preview==="day" && daytimeSun)sky.update("day",daytimeSun,weather,Date.now());
+    renderer.shadowMap.needsUpdate=true;
     pickLighting();
     requestRender();
   }
   previewButton.addEventListener("click",event=>{
     event.stopPropagation();
-    const url=new URL(host.location.href);
-    url.searchParams.set("lighting", preview ? "live" : "night");
-    host.history.replaceState(host.history.state,"",url);
-    host.dispatchEvent(new Event("plant-night-preview-change"));
+    setLightingPreview(preview ? null : realtimeSun.altitude<=-7 ? "day" : "night");
   });
   host.addEventListener("plant-night-preview-change",changePreview);
   host.addEventListener("popstate",changePreview);
   const originalSunPosition = sun.position.clone(), originalSunColor = sun.color.clone();
+  const originalSunTarget = sun.target.position.clone();
   const originalFill = hemisphere.color.clone(), originalGround = hemisphere.groundColor.clone();
   let previousShadowKey, lastShadow = -Infinity, lastSkyMinute, lastPreviewMinute;
-  let realtimeSun, previewSun, solar, weather = clear, visualWeather, weatherReport;
+  let realtimeSun, previewSun, daytimeSun, solar, weather = clear, visualWeather, weatherReport;
   let lastCheck = -Infinity, skyTick, lastMotion = -1, preparedDistrict;
   const warmTones = new Set();
   let restoreShadowDepth = false;
@@ -242,7 +239,10 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
     if (changed) {
       const previousWeather = visualWeather;
       realtimeSun = solarAt(actual);
-      previewSun = {...realtimeSun, altitude: -26, daylight: 0, direct: 0, lights: 1, label: "夜景预览"};
+      const noon=new Date(actual);
+      noon.setUTCHours(5,0,0,0);
+      daytimeSun={...solarAt(noon.getTime()),label:"日景预览"};
+      previewSun = {...realtimeSun, altitude: -26, daylight: 0, direct: 0, lights: 1, evening: true, label: "夜景预览"};
       weather = weatherData;
       const weatherChanged = previousWeather !== weatherData.at;
       if (realtimeSun.altitude > -9 || minute !== lastSkyMinute || weatherChanged) {
@@ -250,7 +250,8 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
         lastSkyMinute = minute;
       }
       if (minute !== lastPreviewMinute || weatherChanged) {
-        sky.update("preview", previewSun, weather, actual);
+        sky.update("night", previewSun, weather, actual);
+        if(preview==="day")sky.update("day",daytimeSun,weather,actual);
         lastPreviewMinute = minute;
       }
       void field.prepare();
@@ -270,6 +271,7 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
       preparedDistrict = district;
       // The exterior terrain receives the same baked lights at the site edge.
       field.install(district?.getObjectByName("Park terrain"));
+      field.install(district?.getObjectByName("炼化基地 · 扩展示意"), true);
     }
   }
 
@@ -277,7 +279,7 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
   // active renderer uploads its own textures before showing the switch.
   void field.prepare();
 
-  function render(now, { outdoor, ready, district, shadowKey, section }, draw) {
+  function render(now, { outdoor, ready, district, shadowKey, section, freezeShadows = false }, draw) {
     update(now);
     const { background, backgroundIntensity, environmentIntensity, fog: originalFog } = scene;
     const sunIntensity = sun.intensity, fillIntensity = hemisphere.intensity;
@@ -286,6 +288,7 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
     const shadowIntensity = sunShadow.intensity, shadowAuto = sunShadow.autoUpdate;
     const pendingSunShadow = sunShadow.needsUpdate;
     originalSunPosition.copy(sun.position);
+    originalSunTarget.copy(sun.target.position);
     originalSunColor.copy(sun.color);
     originalFill.copy(hemisphere.color);
     originalGround.copy(hemisphere.groundColor);
@@ -304,21 +307,48 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
       sunShadow.needsUpdate = seedShadowDepth;
     }
     if (seedShadowDepth) sunShadow.needsUpdate = shadows.needsUpdate = true;
-    const overcast = Math.max(weather.cloud, weather.rain * .85, weather.snow * .78, weather.fog * .80);
-    // Keep equipment legible by retaining the viewer's fill and indoor fixtures.
-    // Isolation removes the site from the background, while the equipment still receives its site lighting.
+    const overcast = Math.max(weather.cloud * .62, weather.rain * .78, weather.snow * .72, weather.fog * .45);
     scene.background = section ? sectionBackground.lerpColors(sectionNight, sectionDay, daylight)
-      : sky.get(preview ? "preview" : "realtime") ?? background;
+      : sky.get(preview ?? "realtime") ?? background;
     scene.backgroundIntensity = 1;
-    scene.environmentIntensity *= mix(outdoor ? .095 : .34, 1 - overcast * .24, daylight);
+    scene.environmentIntensity *= mix(outdoor ? .095 : .34, 1 - overcast * .06, daylight);
     const dim = 1 - daylight;
-    if (outdoor) renderer.toneMappingExposure = exposure * mix(1,1.23,solar.lights);
-    fog.color.setRGB(mix(.0088, .49, daylight), mix(.031, .60, daylight), mix(.061, .73, daylight));
-    fog.density = outdoor ? mix(.00079,.00053,daylight) + weather.fog * .0045 + weather.rain * .0015 + weather.snow * .0022 : .00019;
+    const altitudeScale = outdoor && camera ? Math.max(0, camera.position.y - 430) : 0;
+    if (outdoor) renderer.toneMappingExposure = exposure * mix(1 + overcast * .045 * daylight, 1.23, solar.lights);
+    if (outdoor && daylight > .35) {
+      // Keep the entire core plant inside the linear fog start distance so daytime views stay crisp and haze-free,
+      // while the industrial skyline blends gradually into the far mountains.
+      const hazeAmount = Math.max(weather.fog, weather.rain * .55, weather.snow * .65);
+      // The end ridges are 7–9 km from the valley centre. In clear weather
+      // leave their shading visible even through the longest lenses.
+      const clearValley = 1 - smooth(0, .3, hazeAmount);
+      fog.color.setRGB(
+        mix(.62, .76, daylight) - overcast * .03 - .46 * clearValley,
+        mix(.72, .84, daylight) - overcast * .02 - .41 * clearValley,
+        mix(.82, .91, daylight) - overcast * .01 - .33 * clearValley
+      );
+      fog.near = mix(720, 560, hazeAmount) + altitudeScale * 1.9;
+      fog.far = mix(5060, 2850, hazeAmount) + altitudeScale * 3 + 5800 * clearValley;
+    } else {
+      if (solar.evening) fog.color.setRGB(.011, .032, .078);
+      else fog.color.setRGB(mix(.006, .54, daylight), mix(.021, .65, daylight), mix(.045, .77, daylight));
+      const density = outdoor ? Math.min(.00105, mix(.00054,.00032,daylight) + weather.fog * .00045 + weather.rain * .00035 + weather.snow * .00050) : .00019;
+      // Match the half-opacity distance of exponential haze at ground level.
+      fog.near = 0;
+      fog.far = (2 * Math.sqrt(Math.LN2) / density) * (1 + altitudeScale / 235);
+    }
     scene.fog = fog;
     const nightRelief = outdoor ? (1 - smooth(-10, -2, altitude)) * (1 - overcast * .65) : 0;
-    sun.intensity *= mix(outdoor ? .012 + .012 * nightRelief : .025, 1 - overcast * .82, direct);
+    sun.intensity *= mix(outdoor ? .012 + .012 * nightRelief : .025, 1 - overcast * .28, direct);
     const reach = Math.max(570, originalSunPosition.distanceTo(sun.target.position));
+    // The original shadow camera covers a single part of the site. Move it in
+    // whole blocks to keep the same texel density outside the dual-line plant.
+    const focus = outdoor && !bakedShadows && district?.userData.shadowFocus;
+    const localShadow = focus && (Math.abs(focus.x)>264 || Math.abs(focus.z)>203);
+    if (localShadow) {
+      sun.target.position.set(Math.round(focus.x/80)*80, 12, Math.round(focus.z/80)*80);
+      sun.target.updateMatrixWorld();
+    }
     sun.position.copy(sun.target.position);
     if (altitude >= -2) {
       sun.position.x += direction[0] * reach;
@@ -330,24 +360,40 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
       sun.position.z -= 225;
     }
     const warm = 1 - smooth(6, 30, altitude);
-    sun.color.setRGB(1, mix(.98, mix(.88, .54, warm), daylight), mix(.95, mix(.74, .32, warm), daylight));
+    sun.color.setRGB(1, mix(.98, mix(.94, .60, warm), daylight), mix(.95, mix(.86, .38, warm), daylight));
     if (nightRelief > 0) sun.color.setRGB(.96, .97, .95);
-    hemisphere.color.setRGB(mix(.40, .72, daylight), mix(.51, .83, daylight), mix(.58, 1, daylight));
-    hemisphere.groundColor.setRGB(mix(.19, .53, daylight), mix(.18, .45, daylight), mix(.165, .37, daylight));
-    hemisphere.intensity = fillIntensity * mix(outdoor ? .145 : .78, 1 + overcast * .12, daylight) + dim * (outdoor ? .006 : .06);
+    hemisphere.color.setRGB(mix(.40, .76, daylight), mix(.51, .86, daylight), mix(.58, 1, daylight));
+    hemisphere.groundColor.setRGB(mix(.19, .50, daylight), mix(.18, .44, daylight), mix(.165, .37, daylight));
+    hemisphere.intensity = fillIntensity * mix(outdoor ? .145 : .78, 1 - overcast * .06, daylight) + dim * (outdoor ? .006 : .06);
+    if (section) {
+      // Keep the cut face readable while the user rotates the isolated equipment.
+      sun.position.set(-.53, .83, .67).normalize().applyQuaternion(camera.quaternion)
+        .multiplyScalar(reach).add(sun.target.position);
+      sun.color.setRGB(1, .97, .91);
+      sun.intensity = 2.3;
+      sunShadow.intensity = 0;
+      hemisphere.color.setRGB(.8, .91, 1);
+      hemisphere.groundColor.setRGB(.41, .49, .57);
+      hemisphere.intensity = 1.58;
+      scene.environmentIntensity = 1.06;
+      renderer.toneMappingExposure = 1.22;
+    }
     installLighting(district, section);
-    field.setAmount(outdoor && ready ? solar.lights : 0);
+    const overview = camera && outdoor ? smooth(180, 1200, camera.position.y) : 0;
+    field.setAmount(outdoor && !section && ready ? solar.lights * (1-.59*overview) : 0);
     const visibleWeather = outdoor && !section;
-    lamps.sync(now, solar.lights, weather, ready, visibleWeather);
+    lamps.sync(now, solar.lights, weather, ready, visibleWeather,district?.userData.vents);
     precipitation.render(weather, visibleWeather, now);
     const automatic = shadows.autoUpdate;
-    if (shadowKey != null) {
+    if (freezeShadows) {
+      shadows.autoUpdate = false;
+    } else if (shadowKey != null) {
       shadows.autoUpdate = false;
       const interval = outdoor ? mix(1050, 300, solar.daylight) : 180;
       if (previousShadowKey !== shadowKey || sun.shadow.needsUpdate || now - lastShadow >= interval) shadows.needsUpdate = true;
       if (shadows.needsUpdate && !bakedShadows) lastShadow = now;
     } else if (previousShadowKey != null) shadows.needsUpdate = true;
-    previousShadowKey = shadowKey;
+    previousShadowKey = freezeShadows ? previousShadowKey : shadowKey;
     try {
       if (ready && outdoor && camera && !warmTones.has(renderer.toneMapping)) {
         warmTones.add(renderer.toneMapping);
@@ -364,6 +410,10 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
       scene.environmentIntensity = environmentIntensity;
       scene.fog = originalFog;
       sun.position.copy(originalSunPosition);
+      if (localShadow) {
+        sun.target.position.copy(originalSunTarget);
+        sun.target.updateMatrixWorld();
+      }
       sun.color.copy(originalSunColor);
       sun.intensity = sunIntensity;
       sunShadow.intensity = shadowIntensity;
@@ -376,7 +426,7 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
     }
   }
 
-  function dispose() { host.removeEventListener("plant-night-preview-change",changePreview);host.removeEventListener("popstate",changePreview);field.dispose(); lamps.dispose(); precipitation.dispose(); sky.dispose(); label.remove(); }
+  function dispose() { host.removeEventListener("plant-night-preview-change",changePreview);host.removeEventListener("popstate",changePreview);stopWatching(); field.dispose(); lamps.dispose(); precipitation.dispose(); sky.dispose(); label.remove(); }
   function prepareOpening() {
     update(performance.now());
     return Promise.all([field.prepare(), sky.ready()]);
@@ -389,7 +439,14 @@ export function createPlantAtmosphere({ three, scene, renderer, camera, lighting
     const programs = createGrowthPrograms(three, renderer, scene, camera, null, withLighting);
     try {
       installLighting(options.district, options.section);
-      scene.traverse(mesh => { if (mesh.isMesh) programs.add(mesh, null); });
+      scene.traverse(mesh => {
+        if (!mesh.isMesh) return;
+        programs.add(mesh, null);
+        // The first low pass over the core plant also uses instanced pump and roof materials.
+        if (options.outdoor && canBatchCampusMesh(mesh, field.canInstance)) {
+          programs.add(new three.InstancedMesh(mesh.geometry, mesh.material, 0), null);
+        }
+      });
       await programs.prepareOpening(true, false);
     } catch (error) {
       console.warn("厂区昼夜材质预热失败", error);

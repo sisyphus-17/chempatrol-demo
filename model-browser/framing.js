@@ -52,11 +52,23 @@ function visibleRect(selector) {
 
 export function browsingArea() {
   const width = innerWidth, height = innerHeight;
-  const gap = 14;
+  const gap = 18;
   const left = (visibleRect("#browser-sidebar")?.right || 0) + gap;
   const right = (visibleRect("#selection")?.left || width) - gap;
-  const top = (visibleRect("#browser-modebar")?.bottom || 0) + gap;
-  return {left, top, width: Math.max(120, right - left), height: Math.max(120, height - top - gap)};
+  const modebarBottom = visibleRect("#browser-modebar")?.bottom || 0;
+  const maniBottom = visibleRect("#browser-mani")?.bottom || 0;
+  // Leave clear breathing room below the top toolbar (and account for compact top pills).
+  const top = Math.max(modebarBottom + gap, maniBottom > modebarBottom ? modebarBottom + Math.min(34, (maniBottom - modebarBottom) * .55) + 8 : 0);
+  const bottomCandidates = [height - gap];
+  if (document.body.classList.contains("viewer-workspace")) {
+    bottomCandidates.push(height - 58);
+  }
+  for (const sel of [".plant-weather-status", "#standalone-back", ".ai-map-dock", ".ai-map-bar"]) {
+    const r = visibleRect(sel);
+    if (r && r.top > height * .72) bottomCandidates.push(r.top - 12);
+  }
+  const bottom = Math.max(top + 120, Math.min(...bottomCandidates));
+  return {left, top, width: Math.max(120, right - left), height: Math.max(120, bottom - top)};
 }
 
 // Project the eight corners onto the camera's own axes, including their relative depth.
@@ -87,14 +99,14 @@ export function campusPose(camera, preset, metadata, view) {
   const area = browsingArea();
   const overview = view === "campus";
   if (overview) {
-    // Keep the same bearing and elevation. Fit the perimeter to the desktop below.
-    const yaw = 19 * Math.PI / 180;
-    const pitch = 35.5 * Math.PI / 180;
+    // Balanced 3/4 aerial angle over the main gate so all towers, tanks, and workshops stay unobstructed.
+    const yaw = 16 * Math.PI / 180;
+    const pitch = 37 * Math.PI / 180;
     direction.set(Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch));
   }
   const right = camera.up.clone().cross(direction).normalize(), up = direction.clone().cross(right);
   const slope = Math.tan((preset.fov || 43) * Math.PI / 360);
-  const fill = overview ? .988 : .92;
+  const fill = overview ? .91 : .89;
   const slopeX = slope * camera.aspect * area.width / innerWidth * fill;
   const slopeY = slope * area.height / innerHeight * fill;
   let left = Infinity, bottom = Infinity, top = -Infinity, rightEdge = -Infinity;

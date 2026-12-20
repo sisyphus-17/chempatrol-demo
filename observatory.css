@@ -416,6 +416,37 @@
     font-size: 11px;
   }
 }
+@media (min-width: 1000px) and (max-height: 950px) {
+  .observatory-monitor .monitor-equipment-section {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .observatory-monitor .monitor-equipment-section .monitor-device-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+  .observatory-monitor .monitor-device-grid .monitor-device {
+    flex: 0 0 auto;
+    min-height: 162px;
+    grid-template-rows: auto auto auto auto;
+    padding: 10px 14px 0;
+    overflow: visible;
+  }
+  .observatory-monitor .monitor-device-grid .monitor-device .monitor-device-metrics b {
+    font-size: 25px;
+  }
+  .observatory-monitor .monitor-device-grid .monitor-device .monitor-device-foot {
+    padding: 6px 0;
+  }
+}
 
 #p-device-table button.p-asset-name {
   border: 0;

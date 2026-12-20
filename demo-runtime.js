@@ -22,10 +22,10 @@
     const now = Date.now();
     fixture ||= {
       revision: 1,
-      platform: { version: 1, overrides: {}, orders: [], actions: [], events: [] },
-      alarms: data.alarms,
-      inspections: { version: 1, plans: [], tasks: data.tasks, overrides: {} },
-      tasks: data.tasks,
+      platform: { version: 2, overrides: {}, orders: [], actions: [], events: [] },
+      alarms: data.alarms.map(a => ({ ...a, sourceState: a.state, processingRound: 0, retestHistory: [] })),
+      inspections: { version: 2, plans: [], tasks: [], overrides: {} },
+      tasks: data.tasks.map(t => ({ ...t, sourceProgress: t.progress, results: [], recorded: 0, abnormal: 0, remaining: t.checkpoints.length })),
       bindings: [],
     };
     const config = { mode: 'simulated', endpoint: '', interval: 1000, staleAfter: 10000, autoStart: true };
@@ -73,8 +73,8 @@
     });
     if (route === '/api/mani/status') return reply({ state: 'stopped', gatewayOnline: false, motionControl: false });
     if (route === '/api/health') return reply({ status: 'ok', mode: 'demonstration', motionControl: false });
-    if (route === '/assets/rs485-sensors.json') return reply({ status: 'offline', source: 'demo' });
-    if (route.startsWith('/api/')) return reply({ error: '本功能需要使用本机软件。' }, 404);
+    if (route === '/api/rs485/sensors' || route === '/assets/rs485-sensors.json') return reply({ status: 'offline', source: 'demo' });
+    if (route.startsWith('/api/')) return reply({ records: [], error: '本功能需要使用本机软件。' });
     if (asset.href !== url.href) return request(
       input instanceof Request ? new Request(asset, input) : asset, init
     );

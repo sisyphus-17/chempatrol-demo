@@ -102,8 +102,8 @@ export function sectionProfile(tag, kind) {
   return { key, title, detail, legend: [first, second].filter(Boolean) };
 }
 // Keep flow paths distinct by hue and lightness under the same light as the metal shell.
-export const sectionColors = [0x829c9e, 0xb5a187];
-export const sectionBackdrop = {night: 0x292d2e, day: 0x5f6263};
+export const sectionColors = [0x159fcd, 0xed902c];
+export const sectionBackdrop = {night: 0x081625, day: 0x142a3d};
 const portNames = { feed: "进料口", product: "出料口", utility: "公用接口", top: "顶部接口",
   coolant: "壳侧入口", coolant_out: "壳侧出口", drain: "排液口" };
 export function portName(key) { return portNames[key] || key; }

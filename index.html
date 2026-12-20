@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"><script src="./demo-runtime.js"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050b14"><title>化巡智控 · 公开展示</title><meta name="description" content="化巡智控设备运行平台，厂区总览、运行监控、设备与测点、报警与工单、巡检作业、三维与建模。"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./platform.css"><link rel="stylesheet" href="./status-colors.css"><link rel="stylesheet" href="./sensor.css"><link rel="stylesheet" href="./monitor.css"><link rel="stylesheet" href="./workspace.css"><link rel="stylesheet" href="./screen-fit.css"><link rel="stylesheet" href="./overview.css"><link rel="stylesheet" href="./mani-course.css"><link rel="stylesheet" href="./trend.css">
+<html lang="zh-CN"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'"><script src="./demo-runtime.js?v=20261220"></script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050b14"><title>化巡智控 · 公开展示</title><meta name="description" content="化巡智控设备运行平台，厂区总览、运行监控、设备与测点、报警与工单、巡检作业、三维与建模。"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./platform.css"><link rel="stylesheet" href="./status-colors.css"><link rel="stylesheet" href="./sensor.css"><link rel="stylesheet" href="./monitor.css"><link rel="stylesheet" href="./workspace.css"><link rel="stylesheet" href="./screen-fit.css"><link rel="stylesheet" href="./overview.css"><link rel="stylesheet" href="./mani-course.css"><link rel="stylesheet" href="./trend.css">
 <link rel="stylesheet" href="./operational-viz.css">
 <link rel="stylesheet" href="./ops.css">
 <link rel="stylesheet" href="./config-data.css">
@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="./model-browser-page.css">
 <link rel="stylesheet" href="./live-panel.css"><link rel="stylesheet" href="./vision-evidence.css">
 <link rel="stylesheet" href="./rs485-sensors.css">
-<link rel="stylesheet" href="./ai-modeling.css?v=layer-growth-20261112">
+<link rel="stylesheet" href="./ai-modeling.css?v=20261215">
 <link rel="stylesheet" href="./desktop-layout.css">
 <link rel="stylesheet" href="./camera-shortcut.css"><link rel="icon" type="image/x-icon" href="./favicon.ico?v=3d" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256"><link rel="stylesheet" href="./plant-production.css"><link rel="stylesheet" href="./plant-process-map.css"><link rel="stylesheet" href="./plant-atmosphere.css">
 <link rel="stylesheet" href="./field-workspace.css">
@@ -23,7 +23,7 @@
     <div class="title"><span class="title-line"></span><div><h1>数字孪生 · 智慧运行驾驶舱</h1><p>DIGITAL TWIN OPERATION CENTER</p></div><span class="title-line right"></span></div>
     <div class="header-right"><div class="clock"><b id="clock">--:--:--</b><span id="date"></span></div><span data-platform-fullscreen-slot></span></div>
   </header>
-  <div class="subbar"><nav class="top-nav" aria-label="平台导航"><a href="#/dashboard" class="workspace-link active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>厂区总览</span></a><a href="#/monitor" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>运行监控</span></a><a href="#/devices" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21V9l6 4V9l6 4V3h4v18H3Z"/><path d="M7 17h1m4 0h1m4 0h1"/></svg><span>设备与测点</span></a><a href="#/alarms" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3h.01"/></svg><span>报警与工单</span></a><a href="#/inspections" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg><span>巡检作业</span></a><a href="#/twin" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5m-9 5v10M7 4.8l9 5"/></svg><span>三维与建模</span></a></nav><div class="data-status"><span class="pulse amber"></span><span id="sensor-source-badge" class="sensor-source-badge">数据采集中</span><span class="separator"></span><span>当前批次 <b>B-2026-01</b></span><button id="source" class="text-btn">数据说明 <span>↗</span></button></div></div>
+  <div class="subbar"><nav class="top-nav" aria-label="平台导航"><a href="#/dashboard" class="workspace-link active" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 5-10 5L2 8Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span>厂区总览</span></a><a href="#/monitor" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>运行监控</span></a><a href="#/devices" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21V9l6 4V9l6 4V3h4v18H3Z"/><path d="M7 17h1m4 0h1m4 0h1"/></svg><span>设备与测点</span></a><a href="#/alarms" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3h.01"/></svg><span>报警与工单</span></a><a href="#/inspections" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg><span>巡检作业</span></a><a href="#/twin" class="workspace-link"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5m-9 5v10M7 4.8l9 5"/></svg><span>三维与建模</span></a></nav><div class="data-status"><span class="pulse amber"></span><span id="sensor-source-badge" class="sensor-source-badge">正在读取采集状态</span><span class="separator"></span><span>当前批次 <b>B-2026-01</b></span><button id="source" class="text-btn">数据说明 <span>↗</span></button></div></div>
   <section class="kpis" aria-label="核心指标" id="kpis"></section>
   <main class="main-grid">
     <aside class="column left-column">
@@ -62,13 +62,13 @@
 <a class="dashboard-monitor-link" href="#/monitor">查看重点设备与传感器<span>→</span></a></section>
       <section class="panel brain-panel"><div class="panel-heading"><h2><i></i>人机协同 · 异常复核</h2><a href="#/workorders" class="panel-link">检修工单 ↗</a></div>
 <div class="dashboard-monitor-body dashboard-review-body"><div class="dashboard-monitor-summary">
-<div><span>待处理</span><b id="dashboard-review-unhandled">—</b><small>条</small></div>
-<div><span>处理中</span><b id="dashboard-review-processing">—</b><small>条</small></div>
-<div><span>已闭环</span><b id="dashboard-review-handled">—</b><small>条</small></div>
+<div><span>待复核报警</span><b id="dashboard-review-unhandled">—</b><small>条</small></div>
+<div><span>处理中报警</span><b id="dashboard-review-processing">—</b><small>条</small></div>
+<div><span>已闭环报警</span><b id="dashboard-review-handled">—</b><small>条</small></div>
 </div>
 <a id="dashboard-review-focus" class="dashboard-review-focus" hidden><b></b><span></span></a>
 <div id="dashboard-review-detail" class="dashboard-review-detail">暂无待处理事件</div></div>
-<div class="dashboard-review-links"><a href="#/alarms">进入复核 →</a><a id="dashboard-review-evidence" href="./mani.html#/records?status=pending">MANI 留证 ↗</a></div>
+<div class="dashboard-review-links"><a id="dashboard-review-cta" href="#/alarms">进入复核 →</a><a id="dashboard-review-evidence" href="./mani.html#/records?status=pending">MANI 留证 ↗</a></div>
 </section>
     </aside>
   </main>
@@ -81,5 +81,4 @@
 <div id="platform" hidden></div>
 <div id="toast" class="toast" role="status"></div>
 <dialog id="detail-dialog"><div class="dialog-header"><div><span class="eyebrow" id="dialog-subtitle">DETAIL</span><h2 id="dialog-title"></h2></div><button id="close-dialog" class="icon-btn" aria-label="关闭详情" data-icon="close"></button></div><div id="dialog-body"></div></dialog>
-<script type="module" src="./app.js?v=opening-2"></script><script type="module" src="./mani-entry.js"></script><script type="module" src="./ai-modeling.js?v=layer-growth-20261112"></script><script type="module" src="./robot-patrol-entry.js"></script><script type="module" src="./platform-fullscreen.js"></script></body></html>
-
+<script type="module" src="./runtime-guard.js"></script><script type="module" src="./app.js?v=20261220"></script><script type="module" src="./mani-entry.js"></script><script type="module" src="./ai-modeling-entry.js"></script><script type="module" src="./robot-patrol-entry.js"></script><script type="module" src="./platform-fullscreen.js"></script></body></html>

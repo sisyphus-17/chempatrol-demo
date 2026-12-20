@@ -518,14 +518,16 @@ body:not(.viewer-workspace):not(:has(> #viewport)) {
 }
 
 .cockpit.overview-screen .rs485-dashboard > div:not(:first-child) > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
   white-space: nowrap;
   color: var(--ag-text-2);
 }
 
 .cockpit.overview-screen .rs485-dashboard > div:not(:first-child) > b {
-  flex-shrink: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   font-size: 9.5px;
 }
@@ -1208,7 +1210,7 @@ body.viewer-workspace #browser-modebar button[aria-selected="true"] {
 }
 
 /* --- A. 厂区总览：100% 全屏三维背景 + 悬浮高通透 HUD（自适应所有桌面分辨率） --- */
-@media (min-width: 1000px) {
+@media (min-width: 800px) {
   .cockpit.overview-screen {
     --hud-pad-x: 14px;
     --hud-pad-top: 6px;
@@ -1559,6 +1561,363 @@ body.viewer-workspace #browser-modebar button[aria-selected="true"] {
   }
 }
 
+@media (min-width: 800px) {
+  .cockpit.overview-screen footer #export { height: 100%; min-height: 0; padding-block: 0; }
+  .cockpit.overview-screen .top-nav { padding-block: 1px; }
+  .cockpit.overview-screen .top-nav .workspace-link { padding-block: 3px; }
+}
+
+/* 预览模式沿用三维视口的尺寸来触发底部图表重排，保留其测量框。 */
+.cockpit.overview-screen .console-overview #viewport {
+  display: block !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 服务器预览与实时三维共用同一套桌面尺寸，避免缩放后图表只绘制部分区域。 */
+html:not(.workspace-mode) .cockpit.overview-screen:has(.console-overview) {
+  zoom: 1;
+  width: 100% !important;
+  height: 100dvh !important;
+}
+
+@media (min-width: 800px) and (max-width: 1240px) {
+  .cockpit.overview-screen {
+    --hud-pad-x: 8px;
+    --hud-col-gap: 6px;
+    --hud-left-w: clamp(215px, 22.5vw, 268px);
+    --hud-right-w: clamp(265px, 26vw, 288px);
+  }
+
+  .cockpit.overview-screen .kpis { gap: 5px; }
+  .cockpit.overview-screen #telemetry { padding-inline: 7px; }
+  .cockpit.overview-screen .rs485-dashboard > div:not(:first-child) { padding-inline: 3px; }
+  .cockpit.overview-screen .kpi { padding-inline: 6px; }
+  .cockpit.overview-screen .kpi::after { width: 56px; height: 100%; inset: 0 0 auto auto; }
+  .cockpit.overview-screen .kpi-icon { display: none; }
+  .cockpit.overview-screen .kpi > div:last-child { min-width: 0; }
+
+  .cockpit.overview-screen .scene-heading { gap: 5px; }
+  .cockpit.overview-screen .scene-heading > div { position: relative; padding: 4px 6px; width: 158px; }
+  .cockpit.overview-screen .scene-heading .plant-weather-status { margin-top: 3px; padding: 1px 4px; backdrop-filter: none; }
+  .cockpit.overview-screen .plant-night-preview { position: absolute; right: 6px; top: 6px; padding: 0; margin: 0; border: 0; }
+  .cockpit.overview-screen .scene-heading h2 { font-size: 15px; width: fit-content; }
+  .cockpit.overview-screen .scene-heading .process-map-trigger { margin-right: 80px; }
+  .cockpit.overview-screen .twin-panel :is(.plant-base-link, .process-map-trigger, .scene-browser-entry) {
+    padding-inline: 7px;
+    font-size: 11px;
+    min-width: 0;
+  }
+
+  .cockpit.overview-screen .scene-bottom { padding: 4px; }
+  .cockpit.overview-screen .view-tabs { gap: 3px; }
+  .cockpit.overview-screen .view-tabs button { padding: 4px 6px; font-size: 11px; }
+  .cockpit.overview-screen > .bottom-grid { grid-template-columns: 1.2fr 1fr; gap: 6px; }
+  .cockpit.overview-screen .energy-summary { gap: 4px; padding-inline: 7px; white-space: nowrap; }
+}
+
+/* 文件启动时，标题栏和系统任务栏会占用一部分屏幕高度。 */
+@media (min-width: 800px) and (max-height: 860px) {
+  .cockpit.overview-screen {
+    --hud-pad-top: 4px;
+    --hud-pad-bottom: 2px;
+    --hud-gap: clamp(4px, 1vh - 2px, 6px);
+    --hud-top-h: clamp(40px, 6vh, 48px);
+    --hud-sub-h: 30px;
+    --hud-kpi-h: clamp(56px, 8vh, 64px);
+    --hud-bottom-h: clamp(96px, 14.5vh, 114px);
+    --hud-foot-h: 18px;
+  }
+
+  .cockpit.overview-screen .kpis { grid-auto-rows: var(--hud-kpi-h); }
+  .cockpit.overview-screen .kpi { padding-block: 2px; align-items: center; }
+  .cockpit.overview-screen .kpi > div:last-child { grid-template-rows: 13px 21px auto; align-self: center; }
+  .cockpit.overview-screen .kpi .kpi-value { font-size: 19px; }
+
+  .cockpit.overview-screen > .main-grid > .column { gap: var(--hud-gap); }
+  .cockpit.overview-screen > .main-grid > .left-column {
+    grid-template-rows: minmax(129px,1.22fr) minmax(82px,.84fr) minmax(110px,1fr);
+  }
+  .cockpit.overview-screen > .main-grid > .right-column {
+    grid-template-rows: minmax(111px,1.08fr) minmax(136px,1.3fr) minmax(86px,.88fr);
+  }
+  .cockpit.overview-screen .panel-heading {
+    height: clamp(23px, 3.6vh, 28px);
+    min-height: 0;
+    flex: none;
+    padding-inline: 7px;
+  }
+  .cockpit.overview-screen .panel-heading h2 { font-size: 12.5px; }
+  .cockpit.overview-screen .panel-heading :is(.panel-link, .text-btn) {
+    padding: 1px 6px;
+    min-height: 19px;
+  }
+
+  .cockpit.overview-screen .production-panel { padding-bottom: 0; grid-template-rows: auto repeat(2, minmax(0, 1fr)); }
+  .cockpit.overview-screen .production-panel .line-card {
+    margin: 0 6px 3px;
+    padding: 1px 5px;
+    gap: 1px;
+  }
+  .cockpit.overview-screen .line-top h3 { margin-bottom: 0; }
+  .cockpit.overview-screen .line-top .badge { padding-block: 0; }
+  .cockpit.overview-screen .production-panel .line-stats :is(b, .status-number) { font-size: 15px; line-height: 1; }
+  .cockpit.overview-screen .production-panel .line-stats > div { white-space: nowrap; }
+
+  .cockpit.overview-screen .health-body { padding: 2px 7px; }
+  .cockpit.overview-screen .health-legend { gap: 1px 5px; padding: 0; }
+  .cockpit.overview-screen .health-legend .legend-row {
+    min-height: clamp(17px, 2.85vh, 24px);
+    padding: 0 2px;
+  }
+  .cockpit.overview-screen #mani-home-summary {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    padding: 2px 7px;
+    gap: 0;
+  }
+  .cockpit.overview-screen #mani-home-summary > div { padding: 0; align-items: center; gap: 4px; }
+  .cockpit.overview-screen #mani-home-summary .panel-link { padding: 1px 5px; }
+
+  .cockpit.overview-screen :is(.alarm-panel, .brain-panel, .patrol-panel, .health-panel) { padding-bottom: 0; }
+  .cockpit.overview-screen .alarm-totals { padding: 1px 8px; }
+  .cockpit.overview-screen .alarm-total b { font-size: 18px; line-height: 1.1; }
+  .cockpit.overview-screen #alarm-list { gap: 2px; padding: 0 6px 3px; }
+  .cockpit.overview-screen #alarm-list .alarm-row { padding: 0 5px; gap: 1px; }
+  .cockpit.overview-screen .alarm-row-top { line-height: 14px; }
+  .cockpit.overview-screen .alarm-row .alarm-level { padding-block: 0; line-height: 12px; }
+
+  .cockpit.overview-screen :is(#telemetry, .dashboard-review-body) {
+    padding: 0 7px;
+    justify-content: space-evenly;
+    gap: 1px;
+  }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary { padding: 0; gap: 5px; grid-template-columns: 1.1fr 1fr .92fr; }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary b { font-size: 16px; }
+  .cockpit.overview-screen .rs485-dashboard { margin: 0; padding: 1px 0 0; gap: 2px; }
+  .cockpit.overview-screen .rs485-dashboard > div:not(:first-child) { padding: 1px 3px; }
+  .cockpit.overview-screen :is(.telemetry-panel .dashboard-monitor-link, .dashboard-review-links) { margin: 2px 7px 4px; }
+  .cockpit.overview-screen .telemetry-panel .dashboard-monitor-link,
+  .cockpit.overview-screen .dashboard-review-links a { padding-block: 2px; line-height: 14px; }
+}
+
+@media (min-width: 800px) and (max-height: 680px) {
+  .cockpit.overview-screen .clock b { font-size: 20px; }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary span { display: inline; margin-right: 3px; }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary > div { white-space: nowrap; }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary b { font-size: 14px; }
+  .cockpit.overview-screen .rs485-dashboard > div:not(:first-child) { padding-block: 0; }
+  .cockpit.overview-screen .energy-summary { padding-block: 1px; }
+  .cockpit.overview-screen .energy-summary b { font-size: 15px; }
+}
+
+@media (min-width: 800px) and (max-height: 610px) {
+  .cockpit.overview-screen {
+    --hud-pad-top: 2px;
+    --hud-pad-bottom: 1px;
+    --hud-gap: 3px;
+    --hud-top-h: 36px;
+    --hud-sub-h: 27px;
+    --hud-kpi-h: 51px;
+    --hud-bottom-h: clamp(80px, 100vh - 480px, 96px);
+    --hud-foot-h: 16px;
+  }
+  .cockpit.overview-screen .clock b { font-size: 17px; }
+  .cockpit.overview-screen .telemetry-panel .panel-heading { height: 21px; min-height: 0; }
+  .cockpit.overview-screen .telemetry-panel .dashboard-monitor-link { margin-block: 1px 2px; }
+  .cockpit.overview-screen .top-nav .workspace-link { padding-block: 2px; }
+  .cockpit.overview-screen > .main-grid > .right-column {
+    grid-template-rows: minmax(109px,1.08fr) minmax(131px,1.3fr) minmax(84px,.88fr);
+  }
+  .cockpit.overview-screen > .main-grid > .column {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 800px) and (max-width: 1350px) {
+  .cockpit.overview-screen .kpis { grid-template-columns: minmax(166px, 1.16fr) repeat(5, minmax(0, 1fr)); }
+}
+
+@media (min-width: 800px) and (max-width: 999px) {
+  .cockpit.overview-screen .topbar { grid-template-columns: auto 1fr auto; }
+  .cockpit.overview-screen .header-right { width: auto; }
+  .cockpit.overview-screen .clock { gap: 0; white-space: nowrap; }
+  .cockpit.overview-screen .clock b { line-height: 1.1; }
+  .cockpit.overview-screen .title h1 { font-size: clamp(15px, 2vw, 18px); letter-spacing: 1px; }
+  .cockpit.overview-screen .title-line { display: none; }
+  .cockpit.overview-screen .top-nav .workspace-link { padding-inline: 9px; }
+  .cockpit.overview-screen .kpi > div:last-child { display: grid; align-items: center; }
+  .cockpit.overview-screen .kpi-value { margin: 0; line-height: 1; }
+  .cockpit.overview-screen .kpi-note { white-space: normal; line-height: 1.15; height: auto; }
+  .cockpit.overview-screen .right-column > .panel { height: 100%; }
+  .cockpit.overview-screen .production-panel .line-stats { gap: 2px; margin-block: 0; }
+  .cockpit.overview-screen .line-stats small { font-size: 9px; }
+  .cockpit.overview-screen .line-top { gap: 3px; }
+  .cockpit.overview-screen .line-top h3 { font-size: 12px; }
+  .cockpit.overview-screen .line-top .badge { margin-left: auto; font-size: 10px; }
+  .cockpit.overview-screen .health-legend .legend-row { font-size: 11px; gap: 3px; }
+  .cockpit.overview-screen .alarm-row-top b { font-size: 11px; }
+  .cockpit.overview-screen .alarm-row p { margin: 0; flex: none; font-size: 10px; line-height: 12px; }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary span { font-size: 10px; line-height: 12px; }
+  .cockpit.overview-screen .dashboard-monitor-body .dashboard-monitor-summary b { line-height: 1.08; }
+  .cockpit.overview-screen .layer-bar { gap: 4px; font-size: 10px; }
+  .cockpit.overview-screen .view-tabs { display: grid; grid-template-columns: repeat(2, 1fr) 1.25fr repeat(3, 1fr); }
+  .cockpit.overview-screen .view-tabs button { padding-inline: 0; min-width: 0; }
+}
+
+@media (min-width: 800px) and (max-width: 910px) {
+  .cockpit.overview-screen .kpis { grid-template-columns: 166px 125px repeat(3, minmax(0,1fr)) 124px; }
+  .cockpit.overview-screen .kpi { padding-inline: 4px; }
+  .cockpit.overview-screen .view-tabs button { font-size: 10px; }
+  .cockpit.overview-screen .scene-heading { gap: 3px; }
+  .cockpit.overview-screen .twin-panel :is(.plant-base-link, .process-map-trigger, .scene-browser-entry) { padding-inline: 3px; }
+  .cockpit.overview-screen .scene-heading .process-map-trigger { margin-right: 69px; }
+  .cockpit.overview-screen .scene-heading > div { width: 146px; }
+  .cockpit.overview-screen .scene-heading h2 { font-size: 13px; }
+  .cockpit.overview-screen .scene-heading .plant-weather-status { font-size: 10px; }
+}
+
+/* 短窗口中把标注的可点击范围收在标签上，定位点仍落在三维投影坐标。 */
+@media (min-width: 800px) and (max-width: 1249px) {
+  .cockpit.overview-screen #markers.overview-home .map-marker {
+    --pin-height: 12px;
+    transform: translate(-50%, calc(-100% - var(--pin-height) - 8px));
+  }
+  .cockpit.overview-screen #markers.overview-home .risk { --pin-height: 34px; }
+  .cockpit.overview-screen #markers.overview-home .marker-label { padding: 3px 5px; font-size: 10px; }
+  .cockpit.overview-screen #markers.overview-home :is(.marker-stem, .marker-target) {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .cockpit.overview-screen #markers.overview-home .map-marker .marker-stem { height: var(--pin-height); top: 100%; pointer-events: none; }
+  .cockpit.overview-screen #markers.overview-home .marker-target { top: calc(100% + var(--pin-height)); }
+}
+
+@media (min-width: 800px) and (max-width: 999px) {
+  .cockpit.overview-screen #markers.overview-home .marker-label { padding: 2px 4px; font-size: 10px; line-height: 13px; }
+  .cockpit.overview-screen #markers.overview-home .marker-label i { display: none; }
+  .cockpit.overview-screen #markers.overview-home .risk { --pin-height: 26px; }
+  .cockpit.overview-screen .model-key,
+  .cockpit.overview-screen .north { bottom: calc(var(--stage-bottom) + 90px); }
+}
+
+@media (min-width: 800px) and (max-width: 959px) {
+  .cockpit.overview-screen #markers.overview-home .risk { translate: -16px 0; }
+  .cockpit.overview-screen #markers.overview-home .risk :is(.marker-stem, .marker-target) { left: calc(50% + 16px); }
+  .cockpit.overview-screen #markers.overview-home .map-marker.label {
+    transform: translate(-50%, calc(-50% - 4px));
+    border-radius: 50%;
+    height: 16px;
+    width: 16px;
+    background: #55d3f7;
+    border: 4px solid #143752;
+    box-shadow: 0 0 0 1px #6ad3fb;
+  }
+  .cockpit.overview-screen #markers.overview-home .label > * { display: none; }
+  .cockpit.overview-screen #markers.overview-home .label:is(:hover, :focus-visible) { z-index: 3; }
+  .cockpit.overview-screen #markers.overview-home .label:is(:hover, :focus-visible) .marker-label {
+    display: flex;
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1250px) and (max-height: 700px) {
+  .cockpit.overview-screen #markers.overview-home .label .marker-label {
+    padding: 2px 4px;
+    font-size: 10px;
+    gap: 3px;
+    line-height: 14px;
+  }
+}
+
+@media (min-width: 800px) and (max-height: 725px) {
+  .cockpit.overview-screen .energy-panel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .cockpit.overview-screen .energy-panel .energy-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 0 7px 0 0;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--im-line);
+  }
+  .cockpit.overview-screen .energy-summary b { font-size: 14px; }
+  .cockpit.overview-screen #energy-chart { grid-column: 1 / -1; }
+  .cockpit.overview-screen #output-chart { margin-top: -5px; }
+}
+
+@media (min-width: 800px) and (max-width: 999px) and (max-height: 725px) {
+  .cockpit.overview-screen > .bottom-grid { grid-template-columns: 1fr 1.12fr; }
+  .cockpit.overview-screen .energy-panel .panel-heading h2 { font-size: 11px; }
+  .cockpit.overview-screen .energy-summary b { font-size: 13px; }
+  .cockpit.overview-screen .energy-summary span { font-size: 10px; }
+}
+
+@media (min-width: 800px) and (max-width: 849px) {
+  .cockpit.overview-screen:not(.field-open) .scene-heading { padding-right: 70px; }
+  .cockpit.overview-screen .scene-heading .process-map-trigger {
+    position: absolute;
+    right: 0;
+    top: 36px;
+    margin: 0;
+    width: 66px;
+  }
+  .cockpit.overview-screen:not(.field-open) .scene-tools { top: calc(var(--stage-top) + 74px); }
+}
+
+/* “查看现场”只保留地图和可滚动的处置栏。 */
+@media (min-width: 800px) {
+  .cockpit.overview-screen.field-open {
+    --hud-right-w: clamp(312px, 29vw, 450px);
+    --stage-left: var(--hud-pad-x);
+    --stage-top: calc(var(--hud-pad-top) + var(--hud-top-h) + var(--hud-sub-h) + 2 * var(--hud-gap));
+    --stage-bottom: calc(var(--hud-pad-bottom) + var(--hud-foot-h) + var(--hud-gap));
+    grid-template-rows: var(--hud-top-h) var(--hud-sub-h) minmax(0, 1fr) var(--hud-foot-h);
+    min-height: 0;
+  }
+  .cockpit.overview-screen.field-open > .main-grid { grid-template-columns: minmax(0, 1fr) var(--hud-right-w); }
+  .cockpit.overview-screen.field-open > .main-grid > .left-column,
+  .cockpit.overview-screen.field-open .model-key { display: none; }
+  .cockpit.overview-screen.field-open > .main-grid > .right-column {
+    display: block;
+    grid-column: 2;
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  .cockpit.overview-screen.field-open .scene-heading { right: calc(var(--stage-right) + 82px); }
+  .cockpit.overview-screen.field-open .scene-heading > div { width: auto; }
+  .cockpit.overview-screen.field-open .scene-heading h2 { white-space: normal; }
+  .cockpit.overview-screen.field-open .plant-night-preview { position: static; margin-left: 7px; }
+  .cockpit.overview-screen.field-open .field-exit { top: var(--stage-top); right: var(--stage-right); }
+  .cockpit.overview-screen.field-open .field-strip {
+    left: var(--stage-left);
+    right: var(--stage-right);
+    bottom: var(--stage-bottom);
+  }
+  .cockpit.overview-screen.field-open .console-overview #viewport ~ .field-exit:not([hidden]) {
+    display: block !important;
+    top: 10px;
+    right: 10px;
+  }
+  .cockpit.overview-screen.field-open .console-overview #viewport ~ .field-strip:not([hidden]) {
+    display: block !important;
+    inset: auto 8px 68px;
+  }
+  .cockpit.overview-screen.field-open .field-section-jumps { padding-block: 4px; }
+  .cockpit.overview-screen.field-open .field-panel { scroll-padding-top: 42px; }
+}
+
 /* --- B. 全站业务子页与独立模块：微网格环境光 + 稳重半透明磨砂玻璃 --- */
 body:not(.viewer-workspace):not(:has(> #viewport)) {
   background-color: #050b14;
@@ -1573,11 +1932,76 @@ body:not(.viewer-workspace):not(:has(> #viewport)) {
 }
 
 #platform .p-sidebar,
-.mani-sidebar {
+.mani-sidebar,
+.standalone-sidebar {
   background: rgba(6, 15, 28, 0.78);
   border-right: 1px solid rgba(125, 211, 252, 0.16);
   backdrop-filter: blur(18px);
   box-shadow: 10px 0 36px rgba(0, 0, 0, 0.42);
+}
+
+:is(.mani-sidebar, .standalone-sidebar) .sidebar-group-label {
+  padding: 10px 10px 4px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: rgba(148, 179, 198, 0.65);
+}
+
+:is(.mani-sidebar, .standalone-sidebar) .sidebar-project-meta {
+  margin-top: auto;
+  padding: 12px 10px 10px;
+  border-top: 1px solid rgba(125, 211, 252, 0.14);
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--ag-text-2);
+}
+
+:is(.mani-sidebar, .standalone-sidebar) .sidebar-project-meta span {
+  font-size: 11px;
+  color: rgba(148, 179, 198, 0.65);
+}
+
+:is(.mani-sidebar, .standalone-sidebar) .sidebar-project-meta strong {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ag-text);
+}
+
+:is(.mani-sidebar, .standalone-sidebar) .sidebar-project-meta small {
+  font-size: 11px;
+  color: var(--ag-text-2);
+}
+
+:is(.mani-sidebar, .standalone-sidebar) .sidebar-project-meta em {
+  font-style: normal;
+  font-size: 11px;
+  color: #f3c46b;
+}
+
+/* Desktop 1440x900 readability & hit-target polish */
+#platform .p-topbar a,
+.cockpit .text-btn,
+.cockpit .health-legend a {
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (min-width: 1000px) and (max-height: 950px) {
+  #platform .p-inventory .p-table tbody td {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  #platform .p-inventory .p-area-tree {
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+  #platform .p-inventory .p-chip-bar {
+    margin-bottom: 8px;
+  }
 }
 
 #platform .p-topbar,
@@ -1640,6 +2064,164 @@ main[data-mani-module] button.primary {
   font-weight: 600;
 }
 
+/* 较窄的桌面窗口先收紧导航与页边距，保留操作区的宽度。 */
+@media (min-width: 1000px) and (max-width: 1240px) {
+  #platform, #platform[data-page="alarms"] {
+    --sidebar-width: 150px;
+    --workspace-gutter: 10px;
+  }
+  #platform .p-sidebar { padding-inline: 7px; }
+  #platform .p-sidebar .p-brand { gap: 6px; padding-inline: 4px; }
+  #platform .p-sidebar .p-brand b { font-size: 19px; }
+  #platform .p-sidebar .p-nav-item { padding-inline: 8px; gap: 7px; }
+  #platform .p-topbar { gap: 9px; }
+  #platform .p-section-nav { gap: 18px; }
+}
+
+@media (min-width: 800px) and (max-height: 760px) {
+  html.workspace-mode:has(#platform .p-topbar) .platform-fullscreen-floating { top: 4.5px; }
+  #platform .p-topbar { min-height: 45px; height: 45px; }
+  #platform .p-section-nav { min-height: 35px; height: 35px; }
+  #platform .p-section-nav a { height: 100%; padding-block: 0; }
+  #platform[data-page] .p-content:not(.model-browser-host) { padding-block: 8px; }
+  #platform[data-page] .p-page-heading {
+    align-items: center;
+    min-height: 34px;
+    margin-bottom: 7px;
+  }
+  #platform[data-page] .p-page-heading h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+  #platform .p-heading-actions { flex-flow: row wrap; gap: 7px; }
+  #platform .p-heading-actions .p-button { padding: 6px 10px; font-size: 13px; }
+  #platform .monitor-summary { margin-bottom: 8px; }
+  #platform .monitor-summary > div { padding: 5px 10px; }
+  #platform .monitor-summary b { font-size: 23px; }
+  #platform .ops-inspection-stats { margin-bottom: 8px; }
+  #platform .ops-inspection-stats button { padding-block: 5px; }
+  #platform .ops-inspection-stats button b { font-size: 24px; }
+
+  #platform[data-page="devices"] .p-page-heading { padding-bottom: 6px; }
+  #platform[data-page="devices"] .p-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 7px; }
+  #platform[data-page="devices"] .p-stats .p-stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+  }
+  #platform[data-page="devices"] .p-stat b { font-size: 23px; margin: 0; }
+  #platform .asset-category-strip { gap: 5px; padding-bottom: 7px; scrollbar-width: thin; }
+  #platform .asset-category-strip button { padding: 5px 8px; gap: 6px; }
+  #platform .p-inventory .p-register-heading { padding: 7px 10px 0; }
+  #platform .p-inventory .p-filters { padding: 5px 10px 7px; gap: 6px; }
+  #platform .p-inventory .p-filters :is(input,select) { padding-block: 4px; height: 30px; }
+  #platform .p-inventory .p-pagination { padding: 5px 10px; }
+}
+
+@media (min-width: 800px) and (max-width: 1399px) {
+  #platform[data-page="devices"] .p-inventory { grid-template-columns: clamp(155px, 16vw, 202px) minmax(0, 1fr); }
+  #platform .p-inventory .p-area-tree { padding: 10px 7px; }
+  #platform .p-inventory .viz-area-heading h3 { font-size: 13px; }
+  #p-device-table .p-table { width: 100%; table-layout: fixed; }
+  #p-device-table .p-table th:nth-child(2) { width: 84px; }
+  #p-device-table .p-table th:nth-child(3) { width: 83px; }
+  #p-device-table .p-table th:nth-child(4) { width: 96px; }
+  #p-device-table .p-table th:nth-child(5) { width: 63px; }
+  #p-device-table .p-table th:last-child { width: 61px; }
+  #p-device-table .p-table th { padding: 7px 5px; font-size: 12px; white-space: nowrap; }
+  #platform #p-device-table .p-table td { padding: 3px 5px; font-size: 13px; }
+  #p-device-table .p-table :is(td,th):first-child { padding-left: 10px; }
+  #p-device-table .p-table .p-asset-name { min-width: 0; max-width: 100%; }
+  #p-device-table .p-asset-name > span { min-width: 0; }
+  #p-device-table .p-asset-name :is(code,small) { font-size: 11px; white-space: normal; line-height: 1.35; }
+}
+
+/* 为生成或停止操作单独留一行，避免悬浮按钮遮住尺寸框。 */
+@media (min-width: 800px) {
+  #platform .ai-studio:not(.ai-presenting) .ai-layout {
+    --ai-form-width: clamp(280px, 22vw, 368px);
+    position: relative;
+    grid-template-columns: var(--ai-form-width) minmax(0, 1fr);
+  }
+  #platform .ai-layout .ai-input-panel { margin-bottom: 50px; backdrop-filter: none; }
+  #platform .ai-layout #ai-generate-form:not(:has(#ai-cancel:not([hidden]))) .ai-generate,
+  #platform .ai-layout #ai-generate-form #ai-cancel:not([hidden]) {
+    position: absolute;
+    inset: auto auto 0 0;
+    width: var(--ai-form-width);
+    height: 42px;
+    margin: 0;
+    box-shadow: none;
+  }
+}
+
+
+@media (min-width: 800px) and (max-width: 1160px) {
+  #platform .asset-category-strip { gap: 3px; }
+  #platform .asset-category-strip button { padding: 5px 4px; gap: 4px; }
+}
+
+@media (min-width: 800px) and (max-height: 740px) {
+  #platform .ai-input-panel { padding: 12px; }
+  #platform .ai-input-panel .ai-panel-title { margin-bottom: 7px; }
+  #platform .ai-input-panel .ai-label { margin-block: 6px 4px; }
+  #platform .ai-input-panel .ai-examples { margin-block: 5px; }
+  #platform .ai-input-panel .ai-preset-description { margin-block: 5px; line-height: 1.4; }
+  #platform .ai-input-panel .ai-preset-catalog { margin-top: 5px; }
+  #platform .ai-preset-catalog summary { padding-block: 5px; }
+  #platform .ai-input-panel fieldset { margin-top: 6px; }
+  #platform .ai-input-panel legend { margin-bottom: 4px; }
+  #platform .ai-input-panel #ai-prompt { height: 74px; line-height: 1.55; }
+  #platform .ai-input-panel :is(input,select) { height: 33px; padding-block: 5px; }
+  #platform .ai-workspace #ai-live .ai-preview-grid { min-height: 215px; }
+}
+
+@media (min-width: 800px) and (max-width: 999px) {
+  #platform .p-content:not(.model-browser-host) { padding-inline: 10px; }
+  #platform .p-inventory .viz-area-rows { grid-template-columns: minmax(0,1fr); }
+  #platform .p-inventory .viz-health-legend { display: grid; gap: 5px; }
+  #platform .p-inventory .viz-health-legend button { padding: 4px 1px; gap: 3px; white-space: nowrap; }
+  #platform .asset-category-strip { flex-wrap: wrap; }
+  #platform .asset-category-strip button { flex: 1 0 auto; justify-content: space-between; }
+  #platform #p-device-table .p-device-symbol { display: none; }
+  #platform #p-device-table .p-table th:is(:nth-child(2),:nth-child(3)) { width: 72px; }
+  #platform .monitor-page .rs485-live-panel { padding: 9px 12px; margin-block: 8px; }
+  #platform .monitor-page .rs485-live-heading { margin: 0; gap: 8px; }
+  #platform .monitor-page .rs485-live-grid { gap: 8px; margin-top: 8px; }
+  #platform .monitor-page .rs485-live-card { padding: 9px 12px; }
+  #platform .monitor-page .rs485-live-panel[data-all-offline="true"]:not(.expanded) .rs485-live-grid { display: none; }
+  #platform .monitor-page .rs485-live-toggle { display: inline-block; margin-left: auto; color: #94d6da; background: transparent; }
+  #platform[data-page="alarms"] .viz-alarm-charts { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+  #platform[data-page="alarms"] .viz-alarm-charts > .viz-chart-card { grid-column: auto; padding: 9px; }
+  #platform[data-page="alarms"] .viz-donut-legend, #platform[data-page="alarms"] .viz-severity { gap: 4px; }
+  #platform[data-page="alarms"] .viz-donut-legend button { padding: 3px 1px; gap: 3px; white-space: nowrap; }
+  #platform[data-page="alarms"] .viz-area-ranking { grid-template-columns: 1fr; }
+  #platform[data-page="alarms"] .viz-area-ranking button { padding-block: 1px; }
+  #platform[data-page="alarms"] .p-alarm-layout { grid-template-columns: 219px minmax(0,1fr); gap: 8px; }
+
+  #platform #p-content.ai-host { padding: 10px !important; }
+  #platform .ai-studio:not(.ai-presenting) .ai-layout { --ai-form-width: 248px; gap: 10px; align-items: stretch; grid-template-rows: max(456px, 100vh - 148px); }
+  #platform .ai-layout .ai-workspace { min-height: 0; overflow-y: auto; }
+  #platform .ai-workspace .ai-playback-actions { flex-flow: row wrap; }
+  #platform .ai-workspace .ai-playback-actions :is(button, select) { min-width: 0; width: auto; padding: 4px; }
+  #platform .ai-input-panel .ai-panel-title { flex-wrap: wrap; gap: 4px; }
+  #platform .ai-input-panel .ai-panel-title h2 { white-space: nowrap; }
+  #platform .ai-input-panel .ai-panel-title > span:last-child { font-size: 10px; }
+  #platform .ai-studio .ai-heading { margin-bottom: 10px; }
+  #platform .ai-studio .ai-heading :is(p, .ai-eyebrow) { display: none; }
+  #platform .ai-studio .ai-heading h1 { font-size: 22px; margin: 0; }
+  #platform .ai-studio .ai-layout > * { min-width: 0; }
+  #platform .ai-input-panel { padding: 10px; min-height: 0; overflow: auto; align-self: stretch; }
+  #platform .ai-input-panel #ai-prompt { min-height: 70px; height: 85px; }
+  #platform .ai-workspace :is(.ai-process-header, .ai-result-footer, .ai-preview-toolbar, .ai-panel-title) { gap: 6px; padding: 8px; flex-wrap: wrap; }
+  #platform .ai-workspace .ai-tool-group { flex-wrap: wrap; gap: 4px; }
+  #platform .ai-workspace .ai-tool-group button { padding: 4px 5px; font-size: 11px; }
+  #platform .ai-preview-grid {
+    --ai-stage-height: clamp(189px, 100vh - 414px, 370px);
+    grid-template-columns: minmax(0,1fr) 164px;
+  }
+  #platform .ai-preview-grid .ai-inspector { padding: 7px; max-height: var(--ai-stage-height); overflow: auto; }
+  #platform .ai-preview-grid #ai-canvas { height: var(--ai-stage-height); }
+}
+
 /* --- C. 三维浏览工作区（model-browser）：高通透悬浮 HUD --- */
 body.viewer-workspace #browser-modebar,
 body.viewer-workspace #browser-sidebar,
@@ -1670,8 +2252,14 @@ body.viewer-workspace #browser-modebar button[aria-selected="true"] {
 }
 
 /* ==========================================================================
-   5. 辅助功能与高对比度 / 减少动态支持
+   5. 辅助功能与高对比度 / 减少动态支持 / 桌面键盘焦点规范
    ========================================================================== */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #5eead4 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
@@ -1690,4 +2278,127 @@ body.viewer-workspace #browser-modebar button[aria-selected="true"] {
     color: CanvasText !important;
     box-shadow: none !important;
   }
+}
+
+/* ==========================================================================
+   6. 精简界面：统一隐藏全平台小字解释说明、操作提示与冗余页脚文案
+   ========================================================================== */
+.cockpit.overview-screen .topbar .brand small,
+.cockpit.overview-screen .topbar .title p,
+.lp-brand-text small,
+.mani-sidebar .brand small,
+.standalone-brand small,
+.sidebar-project-meta small,
+.sidebar-project-meta em,
+#platform a.p-brand small,
+#platform .p-sidebar-context > p,
+#platform .p-sidebar-context > div,
+#platform .p-sidebar-footer,
+#platform footer.p-footer,
+.page-footer,
+.lp-footer {
+  display: none !important;
+}
+
+/* 厂区总览 (index.html#/dashboard) */
+.cockpit.overview-screen .scene-heading .eyebrow,
+.cockpit.overview-screen #scene-description,
+.cockpit.overview-screen .panel-heading .eyebrow,
+.cockpit.overview-screen .line-card .line-top > div > span,
+.cockpit.overview-screen .scene-tip,
+.cockpit.overview-screen > footer > div {
+  display: none !important;
+}
+
+.cockpit.overview-screen > footer {
+  justify-content: flex-end;
+}
+
+/* 运行监控 / 设备与测点 / 报警与工单 / 巡检作业 (#platform) */
+#platform .p-page-heading .p-eyebrow,
+#platform .p-page-heading p,
+#platform p.monitor-page-note,
+#platform .p-stat > p,
+#platform .viz-area-heading > small,
+#platform .p-tree-note,
+#platform .p-register-heading > span,
+#platform p.p-table-note,
+#platform p.p-workflow-hint,
+#platform .p-local-note,
+#platform .p-review-secondary > p,
+#platform .viz-scale-labels > small,
+#platform p.ops-source-note,
+.model-browser-loading > small {
+  display: none !important;
+}
+
+/* 三维浏览 (model-browser/index.html) */
+body:has(> #viewport) .identity .eyebrow,
+body:has(> #viewport) .identity .note,
+body:has(> #viewport) .hint,
+body:has(> #viewport) #walk-hint,
+body:has(> #viewport) .robot-footnote,
+body:has(> #viewport) #tank-fleet-overview small,
+body:has(> #viewport) #sample-panel small,
+body:has(> #viewport) #device-stage-hint,
+body:has(> #viewport) .device-small,
+body:has(> #viewport) .device-data-note,
+body:has(> #viewport) #loading .note,
+body:has(> #viewport) #browser-mani-middle-note,
+body:has(> #viewport) #robot-pov-label small {
+  display: none !important;
+}
+
+/* MANI 巡检 / 手动操控 / 回放 / 记录 (mani.html) */
+#view-description,
+[data-patrol-ref="explanation"],
+#patrol-clear-note,
+.patrol-guard,
+.feed-empty span,
+#empty span,
+#gimbal-drag-status,
+.connection-help,
+.capture-rules .rules,
+.legend-help,
+.route-constraint,
+.camera-footer,
+[data-mani-view="live"] .help,
+[data-mani-view="patrol"] .help:not([data-patrol-ref="feedback"]):not([data-patrol-ref="station-camera-feedback"]),
+#view-replay .review-kpis small,
+#view-replay .accuracy-foot {
+  display: none !important;
+}
+
+.console-foot {
+  justify-content: flex-end;
+}
+
+/* 罐壁巡检 (tank-camera.html) */
+.tank-lap-guidance,
+#tank-hotspot-help,
+#tank-axis > .lp-help,
+#tank-lap .tank-motor > .lp-help,
+body:has(#tank-connection[data-state="idle"]) #tank-motor-status,
+body:has(#tank-connection[data-state="idle"]) #tank-yolo-status,
+body:has(#tank-connection[data-state="idle"]) #tank-live-review-status {
+  display: none !important;
+}
+
+/* AI 实时监测 (live.html) */
+.lp-eyebrow,
+.lp-subtitle,
+.lp-scope,
+.lp-view-sub,
+.lp-placeholder span,
+.lp-stage-hint,
+.lp-view-meta,
+.lp-save-row .lp-help,
+.lp-gas-top > .lp-help,
+.lp-history-help,
+.lp-evidence-empty .lp-help,
+#lp-candidates > .lp-help,
+#lp-history-list > .lp-help,
+#lp-gas-detail,
+body:has(#lp-state[data-state="idle"]) #lp-status {
+  display: none !important;
 }

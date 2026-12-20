@@ -1,28 +1,48 @@
 // The dashboard camera looks in over the main gate, with the tank farm on the right.
-const bearing = 8 * Math.PI / 180;
-const elevation = 36 * Math.PI / 180;
+const bearing = 11 * Math.PI / 180;
+const elevation = 38 * Math.PI / 180;
 
 export function dashboardOverviewPose(viewport, camera, metadata) {
   const bounds = viewport.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return null;
 
   const panel = viewport.parentElement;
-  function overlay(selector) {
-    const box = panel.querySelector(selector)?.getBoundingClientRect();
+  const cockpit = panel.closest(".cockpit") || document;
+  function overlay(selector, root = panel) {
+    const box = root.querySelector(selector)?.getBoundingClientRect();
     return box?.width && box.height ? box : null;
   }
-  const gap = Math.max(10, Math.min(17, bounds.width * .018));
-  const rightEdge = (overlay(".scene-tools")?.left ?? bounds.right) - bounds.left - gap / 2;
-  const heading = overlay("#scene-description") ?? overlay("#scene-title");
-  // On narrow desktop cards the rear tower label shares the title's column.
-  const labelRoom = Math.max(0, Math.min(80, 642 - bounds.width));
-  const topEdge = (heading?.bottom ?? bounds.top) - bounds.top + 3 + labelRoom;
-  const bottomEdge = (overlay(".scene-bottom")?.top ?? bounds.bottom) - bounds.top - gap * .75;
-  if (rightEdge <= gap || bottomEdge <= topEdge) return null;
+  const gap = Math.max(14, Math.min(22, bounds.width * .016));
+  // Under the full-bleed Aero Glass layout, .left-column and .right-column float over #viewport.
+  const leftColumn = overlay(".left-column", cockpit);
+  const leftInset = leftColumn && leftColumn.right > bounds.left + 40 && leftColumn.right < bounds.left + bounds.width * .45
+    ? leftColumn.right - bounds.left : 0;
+  const leftEdge = leftInset + gap;
+  const rightColumn = overlay(".right-column", cockpit);
+  const rightBlockers = [
+    overlay(".scene-tools")?.left,
+    rightColumn && rightColumn.left < bounds.right - 40 && rightColumn.left > bounds.left + bounds.width * .55 ? rightColumn.left : null,
+  ].filter(Number.isFinite);
+  const rightEdge = (rightBlockers.length ? Math.min(...rightBlockers) : bounds.right) - bounds.left - gap;
+
+  const heading = overlay(".scene-heading") ?? overlay("#scene-description") ?? overlay("#scene-title");
+  const topButtons = [overlay(".scene-browser-entry")?.bottom, overlay("#overview-process-map")?.bottom].filter(Number.isFinite);
+  const topButtonBottom = topButtons.length ? Math.max(...topButtons) : bounds.top;
+  // .scene-heading sits in the top-left corner while the upper-middle stays open; split the difference cleanly.
+  const headingBottom = heading ? heading.bottom - 14 : bounds.top;
+  const topEdge = Math.min(bounds.height * .34, Math.max(topButtonBottom + 10, headingBottom) - bounds.top);
+
+  const bottomBlockers = [
+    overlay(".scene-bottom")?.top,
+    overlay(".model-key")?.top,
+  ].filter(Number.isFinite);
+  const bottomClear = bottomBlockers.length ? Math.min(...bottomBlockers) : bounds.bottom;
+  const bottomEdge = bottomClear - bounds.top - Math.max(10, gap * .7);
+  if (rightEdge <= leftEdge + 120 || bottomEdge <= topEdge + 120) return null;
 
   // The four screen edges have different perspective slopes because the controls are asymmetric.
   const focal = bounds.height / (2 * Math.tan(camera.fov * Math.PI / 360));
-  const left = (gap - bounds.width / 2) / focal;
+  const left = (leftEdge - bounds.width / 2) / focal;
   const right = (rightEdge - bounds.width / 2) / focal;
   const top = (bounds.height / 2 - topEdge) / focal;
   const bottom = (bounds.height / 2 - bottomEdge) / focal;
@@ -52,7 +72,8 @@ export function dashboardOverviewPose(viewport, camera, metadata) {
   for (const {center, size} of metadata.buildings)
     includeFootprint(center[0], -center[1], size[0], size[1], size[2]);
 
-  const distance = Math.max((maxX - minX) / (right - left), (maxY - minY) / (top - bottom));
+  // Add a small 6% framing margin so perimeter roads and floating markers never clip the edges.
+  const distance = Math.max((maxX - minX) / (right - left), (maxY - minY) / (top - bottom)) * 1.06;
   const center = across.multiplyScalar((minX + maxX - (left + right) * distance) / 2)
     .addScaledVector(up, (minY + maxY - (bottom + top) * distance) / 2);
   const position = center.clone().addScaledVector(back, distance);

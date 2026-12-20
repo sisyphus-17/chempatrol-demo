@@ -1,6 +1,7 @@
 import {createGrowthControls} from "./growth-controls.js";
 import {createAssemblyEffects} from "./growth-effects.js";
 import {createGrowthPrograms} from "./growth-programs.js";
+import {baseViews} from "./district/base-layout.js";
 
 // The cut advances in world metres. A draw borrows materials only for its own
 // duration, so picking, sectioning and the live simulation always see the real model.
@@ -13,6 +14,7 @@ const phases = {
   details:   { start: .62, end: .89 },
   fittings:  { start: .75, end: .91 },
   focus:     { start: .03, end: .86 },
+  refinery:  { start: .08, end: .91 },
   parkRoad:     { start: 0,   end: .36, sweep: true },
   parkBuildings:{ start: .16, end: .68 },
   parkPlanting: { start: .43, end: .83 },
@@ -73,7 +75,7 @@ function clippedMaterial(material, group) {
   const temporary = material.clone();
   growthSources.set(temporary, material);
   temporary.clippingPlanes = [...(material.clippingPlanes || []), group.plane];
-  temporary.clipShadows = true;
+  temporary.clipShadows = false;
   // Production belts and aeration surfaces install their own shader callbacks.
   temporary.customProgramCacheKey = () => material.customProgramCacheKey() + "/growth-edge";
   const {band, phase} = group;
@@ -155,33 +157,39 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
   const site = new three.Box3(), scratch = new three.Box3();
   const section = scene.getObjectByName("Device_section_illustration");
   const overview = !equipment && view === "campus";
-  const duration = overview || view === "plan" ? 11200 : equipment || view === "productiontransport" ? 4200 : 5600;
+  const wide = !equipment && (overview || view === "plan" || Object.hasOwn(baseViews, view));
+  const duration = wide ? 7800 : equipment || view === "productiontransport" ? 3600 : 4800;
+  const paving = new three.Box3(), structures = new three.Box3();
   function include(mesh, phase, scope, bounds, withinSite = true, moves = false) {
     if (!mesh.material || !mesh.geometry) return;
-    const time = phase ? phases[phase].start : 0;
-    programs.add(mesh, null, time);
-    if (!phase) return;
+    if (!phase) return programs.add(mesh, null, 0);
     if (!bounds?.isBox3) {
       const source = mesh.isInstancedMesh ? mesh : mesh.geometry;
       if (!source.boundingBox) source.computeBoundingBox();
       bounds = scratch.copy(source.boundingBox).applyMatrix4(mesh.matrixWorld);
     }
     if (bounds.isEmpty() || !Number.isFinite(bounds.min.y + bounds.max.y)) return;
+    if (wide && phase === "parkRoad" && bounds.max.y > 1) phase = "parkBuildings";
+    const shared = wide && phase !== "parkTraffic" && phase !== "focus";
+    const timing = shared ? (phase === "ground" || phase === "parkRoad" ? phases.ground : phases.refinery) : phases[phase];
+    const extent = shared ? (timing.sweep ? paving : structures) : null;
+    extent?.union(bounds);
+    programs.add(mesh, null, timing.start);
     const id = phase + "/" + scope;
     let group = groups.get(id);
     if (!group) {
-      group = {phase, bounds: new three.Box3(), meshes: [], limits: [], ...cache.forGroup(id)};
+      group = {phase, timing, extent, bounds: new three.Box3(), meshes: [], limits: [], clippedCache: new WeakMap(), ...cache.forGroup(id)};
       groups.set(id, group);
     }
     group.bounds.union(bounds);
     group.meshes.push(mesh);
     // Retain projected distances, never the shared temporary bounding box.
-    const axis = phases[phase].sweep ? sweepAxis : vertical;
+    const axis = timing.sweep ? sweepAxis : vertical;
     const {min, max} = bounds;
     group.limits.push(moves ? -Infinity : axis.x*min.x + axis.y*min.y + axis.z*max.z,
                       moves ?  Infinity : axis.x*max.x + axis.y*max.y + axis.z*min.z);
     memberships.set(mesh, group);
-    programs.add(mesh, group, time);
+    programs.add(mesh, group, timing.start);
     if (withinSite) site.union(bounds);
   }
 
@@ -219,11 +227,14 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
 
   const size = site.getSize(new three.Vector3()), center = new three.Vector3();
   function configure(group) {
-    const {start, end, sweep} = phases[group.phase];
+    const {start, end, sweep} = group.timing;
     const axis = (sweep ? sweepAxis : vertical).clone();
-    group.bounds.getCenter(center);
-    group.center = center.clone();
-    const half = group.bounds.getSize(new three.Vector3()).multiplyScalar(.5);
+    // A shared percentage alone advances faster through taller meshes. Use the
+    // same world-space limits on both sides of the original campus boundary.
+    const extent = group.extent || group.bounds;
+    extent.getCenter(center);
+    group.center = group.bounds.getCenter(new three.Vector3());
+    const half = extent.getSize(new three.Vector3()).multiplyScalar(.5);
     const radius = Math.abs(axis.x)*half.x + Math.abs(axis.y)*half.y + Math.abs(axis.z)*half.z;
     const middle = axis.dot(center);
     group.low = middle - radius - .025;
@@ -231,7 +242,7 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
     group.plane.set(axis.negate(), group.low);
     const clamp = n => Math.max(0, Math.min(1, n));
     const east = clamp((center.x - site.min.x) / (size.x || 1)), north = clamp((site.max.z - center.z) / (size.z || 1));
-    const stagger = group.phase === "focus" ? 0 : .085 * (.30*east + .70*north);
+    const stagger = group.extent || group.phase === "focus" ? 0 : .085 * (.30*east + .70*north);
     group.start = start + stagger;
     group.end = end + stagger;
   }
@@ -247,7 +258,7 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
     function visit(node, phase, scope, moves = false) {
       if (node.userData.buildPhase) {
         phase = node.userData.buildPhase;
-        scope = 'park/' + (node.name || node.id);
+        if (!node.isMesh) scope = 'park/' + (node.name || node.id);
       }
       moves ||= phase === 'parkTraffic' || node.name.startsWith('装卸卷门');
       if (phase !== 'base' && node.isMesh) include(node, phase, scope, null, false, moves);
@@ -255,14 +266,13 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
       for (const child of node.children) visit(child, phase, scope, moves);
     }
     visit(park, 'parkRoad', 'park/roads');
-    for (const group of groups.values()) if (group.start === undefined) configure(group);
+    for (const group of groups.values()) if (group.extent || group.start === undefined) configure(group);
     if (running) return programs.prepareArrival(drawn + .05);
   }
   addDistrict(district);
 
   const hidden = [], changed = [], originals = [];
-  let finished = false, paused = false, dirty = true, previousTime = null, drawn = 0;
-  let elapsed = 0;
+  let finished = false, paused = false, dirty = true, previousTime = null, elapsed = 0, drawn = 0;
   const survey = !equipment && ["campus","plan"].includes(view) ? surveySurface(three, root, metadata) : null;
   if (survey) scene.add(survey);
   const effects = overview ? createAssemblyEffects(three,scene,root,groups,metadata.connections || [],renderer.domElement) : null;
@@ -270,6 +280,15 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
   scene.getObjectByName('Construction_blueprint')?.traverse(object => programs.add(object));
   let preparedEnvironment = scene.environment;
   let openingReady = false;
+  const savedPixelRatio = renderer.getPixelRatio();
+  let growthPixelRatioActive = false;
+  let shadowStage = 0;
+  function setGrowthPixelRatio(active) {
+    if (active === growthPixelRatioActive) return;
+    growthPixelRatioActive = active;
+    if (active && savedPixelRatio > 1.25) renderer.setPixelRatio(1.25);
+    else if (!active && renderer.getPixelRatio() !== savedPixelRatio) renderer.setPixelRatio(savedPixelRatio);
+  }
   const firstOverview = overview && !manual && !!window.frameElement?.parentElement?.querySelector(".model-browser-loading");
   const ready = Promise.resolve(programs.prepareOpening(firstOverview)).catch(error => {
     console.warn("构建材质预热失败", error);
@@ -287,6 +306,7 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
   function finish() {
     if (finished) return;
     finished = true;
+    setGrowthPixelRatio(false);
     document.removeEventListener('visibilitychange', resumeClock);
     controls.dispose();
     programs.dispose();
@@ -301,26 +321,29 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
   // and standalone opens follow the same sequence from the first visible draw.
   function progress(now) {
     if (paused) return elapsed / duration;
-    if (document.hidden) {
-      previousTime = null;
-      return elapsed / duration;
-    }
     if (previousTime === null) {
-      if (window.frameElement?.parentElement?.querySelector(".model-browser-loading") || document.querySelector("#loading:not([hidden])")) return elapsed / duration;
+      if (document.hidden || window.frameElement?.parentElement?.querySelector(".model-browser-loading")) return elapsed / duration;
       previousTime = now;
     }
-    // A first-use shader compilation should not swallow a whole build phase.
-    elapsed += Math.min(110, Math.max(0, now - previousTime));
+    // Clamp per-frame delta so brief browser GC or tab switches never jump across build phases.
+    elapsed += Math.min(50, Math.max(0, now - previousTime));
     previousTime = now;
     return Math.min(1, elapsed / duration);
   }
   function conceal(object) {
     if (object.visible) { hidden.push(object); object.visible = false; }
   }
-  let lastShadow = -Infinity;
+  function getClipped(mesh, original, group) {
+    let swapped = group.clippedCache.get(mesh);
+    if (!swapped) {
+      swapped = Array.isArray(original) ? original.map(m => clippedMaterial(m, group)) : clippedMaterial(original, group);
+      group.clippedCache.set(mesh, swapped);
+    }
+    return swapped;
+  }
   function render(now, draw = () => renderer.render(scene, camera)) {
     if (!openingReady) return;
-    if (scene.environment !== preparedEnvironment) {
+    if (scene.environment !== preparedEnvironment && drawn < .02) {
       preparedEnvironment = scene.environment;
       programs.refresh();
     }
@@ -331,22 +354,30 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
       draw();
       return;
     }
+    setGrowthPixelRatio(true);
     drawn = t;
     dirty = false;
-    effects?.update(t);
     if (survey) {
       survey.visible = t < .52;
       survey.material.uniforms.uTime.value = t;
     }
     const pixelScale = 2 * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, renderer.domElement.clientHeight);
     const shadows = renderer.shadowMap, autoShadow = shadows.autoUpdate;
+    const lights = registered?.userData.buildLighting, night = lights?.strength.value;
     try {
+      if (lights) {
+        lights.strength.value = night * three.MathUtils.smoothstep(t, .29, .49);
+        lights.scatter.value = night * three.MathUtils.smoothstep(t, .75, .94);
+      }
       for (const group of groups.values()) {
         if (t >= group.end) continue;
         if (t <= group.start) { for (const mesh of group.meshes) conceal(mesh); continue; }
         const part = (t - group.start) / (group.end - group.start);
         const eased = part*part*(3 - 2*part);
-        group.plane.constant = group.low + (group.high - group.low)*eased;
+        // Most of the refinery is below the first third of its tallest stack.
+        // Keep the same cut through the decks, instanced vessels and lamp cores.
+        const height = group.timing === phases.refinery ? eased*eased : eased;
+        group.plane.constant = group.low + (group.high - group.low)*height;
         group.band.value = Math.max(.012, Math.min(1.65, (group.high - group.low)*.07,
           group.center.distanceTo(camera.position)*pixelScale*1.9));
         const front = group.plane.constant, behindGlow = front - 3 * group.band.value;
@@ -358,16 +389,21 @@ export function createModelGrowth({three, scene, renderer, camera, root, product
           const original = mesh.material;
           changed.push(mesh);
           originals.push(original);
-          mesh.material = Array.isArray(original) ? original.map(m => clippedMaterial(m, group)) : clippedMaterial(original, group);
+          mesh.material = getClipped(mesh, original, group);
         }
       }
+      effects?.update(t);
       if (t < .93) for (const {item, reveal} of overlays) if (t < reveal) conceal(item);
-      // The shadow map is in light space. Reuse it between updates while the cut advances.
-      const shadowPeriod = overview && camera.position.y > 84 ? 240 : 90;
-      if (autoShadow && now - lastShadow < shadowPeriod && !shadows.needsUpdate) shadows.autoUpdate = false;
-      else lastShadow = now;
+      // Avoid expensive per-frame shadow-map rebuilds during the growth sweep; refresh once mid-build and onFinish.
+      shadows.autoUpdate = false;
+      const nextStage = t >= .55 ? 1 : 0;
+      if (nextStage > shadowStage) {
+        shadowStage = nextStage;
+        shadows.needsUpdate = true;
+      }
       draw();
     } finally {
+      if (lights) lights.strength.value = lights.scatter.value = night;
       shadows.autoUpdate = autoShadow;
       for (let i = 0; i < changed.length; i++) changed[i].material = originals[i];
       for (const mesh of hidden) mesh.visible = true;

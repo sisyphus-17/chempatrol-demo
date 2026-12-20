@@ -15,9 +15,15 @@ export function renderTask(host,{task,observation,navigation,alarm,command,notif
   if(task?.state==='running'&&navigation?.mission?.id===task.runId)details.textContent+=' · '+(navigation.mission.progress?.stage||'执行中')+' · '+(navigation.receivedAt?stamp(navigation.receivedAt):'等待反馈');
   const pose=document.createElement('p');pose.dataset.fieldVehicle='';host.replaceChildren(heading,details,pose,summary,actions);
   const post=(action,extra={})=>command({action,alarmId:alarm.id,version:task?.version,...extra});
-  if(!task){summary.textContent='任务将关联当前报警和设备 '+alarm.deviceId;button('派车复核',()=>post('dispatch'),alarm.state==='handled');return;}
+  if(!task){
+    summary.textContent='任务将关联当前报警和设备 '+alarm.deviceId;
+    button('派车复核',()=>post('dispatch'),alarm.state==='handled');
+    if(alarm.state!=='handled')link('手动接管复查',cameraHref(location,{equipmentId:alarm.deviceId||'',alarmId:alarm.id,robotId:'MANI-01',takeover:'1'},'live'));
+    return;
+  }
   const target={equipmentId:task.deviceId,taskId:task.id,alarmId:alarm.id,robotId:'MANI-01'};
   const patrolLink=cameraHref(location,target,'patrol');
+  const takeoverLink=cameraHref(location,{...target,takeover:'1'},'live');
   summary.textContent=task.mode==='simulation'?'仿真观察点 · '+(task.observation?.label||'未登记'):'实车观察点 · '+(observation?.name||'待登记');
   if(['queued','failed','cancelled','paused','held'].includes(task.state)){
     if(task.state!=='held')button(task.state==='paused'?'继续仿真':'开始仿真复核',()=>post('simulate'),!task.observation);
@@ -35,7 +41,8 @@ export function renderTask(host,{task,observation,navigation,alarm,command,notif
   }
   if(task.state==='simulating')button('暂停仿真',()=>post('pause'));
   if(['queued','simulating','paused','held'].includes(task.state))button('终止任务',()=>post('cancel'));
-  if(task.state==='running')link('查看厂区巡检',patrolLink);
+  if(task.state==='running'){link('查看厂区巡检',patrolLink);if(alarm.state!=='handled')link('手动接管复查',takeoverLink);}
+  if(['queued','failed','cancelled','paused','held'].includes(task.state)&&alarm.state!=='handled')link('手动接管复查',takeoverLink);
   if(task.state==='reviewed'&&task.mode==='simulation')button('转实车复核',()=>post('toVehicle'));
   if(['simulating','paused','arrived'].includes(task.state)&&task.mode==='simulation'){
     const out=document.createElement('p');out.dataset.fieldProgress='';out.textContent='仿真路线 '+Math.round(100*task.progress)+'% · 8 m/s 演示播放';host.append(out);
@@ -74,7 +81,7 @@ export function timeline(task){
   for(const e of task.events){const li=document.createElement('li');li.innerHTML='<time>'+esc(stamp(e.at))+'</time> '+esc(e.message);events.append(li)}
   wrap.append(events);
   for(const e of task.evidence){
-    const b=document.createElement('button');b.textContent=(e.mode==='simulation'?'仿真截图':'MANI 原图')+' · '+stamp(e.capturedAt);
+    const b=document.createElement('button');b.textContent=(e.label||(e.mode==='simulation'?'仿真截图':'MANI 原图'))+' · '+stamp(e.capturedAt);
     b.onclick=()=>modal(b.textContent,'<img alt="'+esc(b.textContent)+'" src="'+api+'/field/image/'+encodeURIComponent(e.id)+'">');wrap.append(b);
   }
   if(task.conclusion){const p=document.createElement('p');p.textContent='人工复核 · '+task.conclusion;wrap.append(p)}

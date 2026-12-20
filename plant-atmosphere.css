@@ -13,6 +13,15 @@
   white-space: nowrap;
 }
 .scene-heading .plant-weather-status { pointer-events: auto; }
+.cockpit.overview-screen .scene-heading .plant-base-link {
+  margin-left:auto; pointer-events:auto; white-space:nowrap; align-self:flex-start;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  padding:5px 11px; min-height:32px; border-radius:7px; text-decoration:none;
+  background:#0a3344ee; border:1px solid #46c4e385; color:#d6f8ff;
+  font-size:12px; font-weight:600;
+}
+.cockpit.overview-screen .scene-heading .plant-base-link:hover { background:#115068; }
+.cockpit.overview-screen .scene-heading .plant-base-link + .process-map-trigger { margin-left:0; }
 .plant-precipitation {
   position: absolute;
   inset: 0;
@@ -48,3 +57,34 @@
 }
 .plant-weather-status .plant-night-preview[hidden] { display: none; }
 .plant-night-preview:focus-visible { outline: 2px solid #a5e0df; outline-offset: 2px; }
+
+.model-browser-loading.xigu-opening {
+  align-items:flex-start;
+  justify-content:flex-end;
+  gap:10px;
+  padding:clamp(32px,5vw,88px);
+  background:linear-gradient(0deg,#040e19eb,transparent 42%),var(--xigu-view) center / cover no-repeat,#0a1c2d;
+  color:#fff;
+  text-shadow:0 1px 5px #02111e;
+  pointer-events:auto;
+  cursor:progress;
+}
+.model-browser-loading.xigu-opening > span {
+  font:600 clamp(23px,2.3vw,42px)/1.3 "Microsoft YaHei",sans-serif;
+  letter-spacing:.08em;
+  color:#fff;
+}
+.model-browser-loading.xigu-opening > b {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:14px;
+  color:#d9edff;
+  letter-spacing:.15em;
+}
+.model-browser-loading.xigu-opening > b::before {
+  content:"";
+  width:1.8em;
+  height:2px;
+  background:#ffc870;
+}

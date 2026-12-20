@@ -120,7 +120,7 @@ export function addDrainage(api) {
   ground.position.set(0,0,0);ground.rotation.set(0,0,0);ground.material.vertexColors=true;ground.material.needsUpdate=true;
   // The landscaped mesh owns the interior footprint. The horizon starts at its edges.
   // Separate geometry prevents distant, almost coplanar grass layers fighting for depth.
-  const outer=6000,inner=extent,points=[],uv=[],col=[],idx=[];
+  const outer=18000,inner=extent,points=[],uv=[],col=[],idx=[];
   for(const size of [inner,outer])for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
     const x=sx*size,z=sz*size;points.push(x,grade-.015,z);uv.push(.5+x/(2*extent),.5-z/(2*extent));col.push(1,1,1);
   }

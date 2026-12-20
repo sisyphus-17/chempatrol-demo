@@ -1,6 +1,8 @@
 import {buildPark} from './site.js';
 import {districtMotion} from './mobility.js';
 import {imageTexture} from './lighting.js';
+import {buildRefinery,openExtension} from './refinery.js';
+import {watchPlacedModels} from '../../industrial-work-light.js';
 
 function swayVegetation(root,park) {
   const clock={value:0},materials=new Set(),release=[];
@@ -63,16 +65,24 @@ export async function openPark(three,viewer,signal) {
   const grass=await imageTexture(three,'grass.webp',signal,true);
   if(signal.aborted){grass.dispose();grass.image.close();return null}
   grass.colorSpace=three.SRGBColorSpace;
+  grass.wrapS=grass.wrapT=1000;
   grass.anisotropy=Math.min(4,viewer.renderer.capabilities.getMaxAnisotropy());
-  let api;
+  let api,base;
   try {
     viewer.renderer.initTexture(grass);
     await checkpoint();
-    api=await buildPark(three,viewer.root,viewer.renderer,grass,checkpoint);
+    const [park,file]=await Promise.all([
+      buildPark(three,viewer.root,viewer.renderer,grass,checkpoint),
+      openExtension(signal)
+    ]);
+    api=park;
+    api.outside.userData.shadowFocus=viewer.controls?.target;
+    base=await buildRefinery(three,api.outside,viewer,file,checkpoint);
     await checkpoint();
   } catch(error) {
     grass.dispose();grass.image.close();throw error;
   }
+  const stopWatching=watchPlacedModels(viewer.scene,base.illuminate);
   const traffic=districtMotion(api),water=api.outside.getObjectByName('Stormwater channel surface').material.normalMap;
   const shared=collectResources(viewer.root),owned=collectResources(api.outside);
   const wind=swayVegetation(viewer.root,api.outside);
@@ -100,12 +110,15 @@ export async function openPark(three,viewer,signal) {
   }
   function dispose() {
     if(disposed)return;disposed=true;
-    viewer.scene.remove(api.outside);wind.dispose();
+    stopWatching();viewer.scene.remove(api.outside);wind.dispose();base.dispose();
     owned.instances.forEach(mesh=>mesh.dispose());
     for(const key of ['materials','geometries','textures'])for(const value of owned[key]){
       if(shared[key].has(value))continue;
       value.dispose();if(key==='textures')value.image?.close?.();
     }
   }
-  return {root:api.outside,sync,dispose};
+  function syncView() {
+    base.update(viewer.camera,viewer.camera.userData.baseLights||0);
+  }
+  return {root:api.outside,sync,syncView,dispose};
 }

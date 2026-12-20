@@ -163,6 +163,12 @@ function elevatedView(wide, camera) {
   return camera.position.y > (wide ? 84 : 100);
 }
 
+// At the standard 36-degree overview pitch these distances match the old
+// elevation thresholds. Rotating around a target should not change its detail.
+export function distantCampusOrbit(wide, distance) {
+  return distance > (wide ? 130 : 160);
+}
+
 export function createCampusSurvey(three, scene, invalidate, isDistantView = elevatedView) {
   const group = new three.Group(), cells = [], muted = [];
   group.name = "厂区远景";
@@ -202,7 +208,9 @@ export function createCampusSurvey(three, scene, invalidate, isDistantView = ele
     if (!root) return draw();
     if (!started && allowed) prepare(root);
     // Hysteresis keeps the representation stable during orbit damping and zoom.
-    const next = allowed && completed && isDistantView(wide, camera);
+    // At the rail yards the camera is low but the original plant is over a kilometre away.
+    const farFromCore = camera.position.lengthSq() > (wide ? 540 : 610) ** 2;
+    const next = allowed && completed && (farFromCore || isDistantView(wide, camera));
     if (next !== wide) { wide = next; invalidate(); }
     if (!wide) return draw();
     root.updateWorldMatrix(true, true);
